@@ -5,8 +5,6 @@ import { getAllProducts } from "@/lib/data";
 import { Lang, t } from "@/lib/constants";
 import AboutCarousel from "@/components/AboutCarousel";
 import AnimatedTitle from "@/components/motion/AnimatedTitle";
-import CountUp from "@/components/reactbits/CountUp";
-import SpotlightCard from "@/components/reactbits/SpotlightCard";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
   const lang = (await params).lang === "ur" ? "ur" : "en";
@@ -44,7 +42,7 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
             {STATS.map((st) => (
               <div key={st.key} className="rounded-2xl bg-white/70 px-2 py-4 border border-cinnamon/10">
                 <p className="text-3xl md:text-4xl font-heritage text-chili" aria-label={`${st.to}${st.suffix}`}>
-                  <CountUp to={st.to} duration={2.2} />{st.suffix}
+                  {st.to}{st.suffix}
                 </p>
                 <p className="text-xs opacity-70 mt-1">{d[st.key]}</p>
               </div>
@@ -59,10 +57,10 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
         {values.map((v, i) => {
           const [title, desc] = lang === "ur" ? [v.titleUr, v.bodyUr] : [v.titleEn, v.bodyEn];
           return (
-            <SpotlightCard key={i} spotlightColor="rgba(232, 163, 61, 0.30)" className="h-full rounded-2xl border border-cinnamon/10 bg-white/75 p-6 text-center transition-transform duration-500 hover:-translate-y-1">
+            <div key={i} className="relative overflow-hidden h-full rounded-2xl border border-cinnamon/10 bg-white/75 p-6 text-center">
               <h3 className="font-semibold text-chili mb-1">{title}</h3>
               <p className="text-sm opacity-80">{desc}</p>
-            </SpotlightCard>
+            </div>
           );
         })}
       </div>

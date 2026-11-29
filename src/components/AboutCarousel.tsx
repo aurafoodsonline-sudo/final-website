@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 const SLIDES = [
   "/images/about/slide-1.jpg.jpeg",
@@ -13,13 +13,6 @@ const SLIDES = [
 
 export default function AboutCarousel() {
   const [activeSlide, setActiveSlide] = useState(0);
-
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setActiveSlide((current) => (current + 1) % SLIDES.length);
-    }, 5000);
-    return () => window.clearInterval(timer);
-  }, []);
 
   const showSlide = (index: number) => {
     setActiveSlide((index + SLIDES.length) % SLIDES.length);
@@ -34,8 +27,9 @@ export default function AboutCarousel() {
           alt={`Aura Foods story slide ${index + 1}`}
           fill
           priority={index === 0}
+          aria-hidden={index !== activeSlide}
           sizes="(max-width: 768px) 100vw, 50vw"
-          className={`object-contain transition-opacity duration-700 ${index === activeSlide ? "opacity-100" : "opacity-0"}`}
+          className={`object-contain ${index === activeSlide ? "visible" : "invisible"}`}
         />
       ))}
       <button

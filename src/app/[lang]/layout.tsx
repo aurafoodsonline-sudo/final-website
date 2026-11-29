@@ -1,20 +1,11 @@
 import { structuredData } from "@/lib/seo";
 import type { Metadata } from "next";
-import "lenis/dist/lenis.css";
 // Handwritten font for the spice ribbon, bundled with the site (no Google Fonts dependency).
 import "@fontsource/dancing-script/700.css";
 import "../globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import SmoothScroll from "@/components/motion/SmoothScroll";
-import ScrollProgress from "@/components/motion/ScrollProgress";
-import RevealManager from "@/components/motion/RevealManager";
-import MotionProviders from "@/components/motion/MotionProviders";
 
-// Hides [data-reveal] elements before first paint so they can animate in. It only applies
-// when the visitor allows motion, and un-hides everything if the animation code hasn't
-// started after 4 seconds (slow network, script blocked), so content is never lost.
-const MOTION_BOOT = `(function(){try{var d=document.documentElement;if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('motion-ok');setTimeout(function(){if(!window.__auraReveal)d.classList.remove('motion-ok')},4000)}}catch(e){}})();`;
 import { Lang } from "@/lib/constants";
 import { SITE_NAME, SITE_URL } from "@/lib/constants";
 import { getT, getSiteInfo } from "@/lib/site";
@@ -25,7 +16,7 @@ import SiteProvider from "@/components/SiteProvider";
 // deployment environment has no outbound internet access to Google Fonts.
 
 const GOOGLE_FONTS_HREF =
-  "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&family=Noto+Nastaliq+Urdu:wght@600;700&family=Noto+Naskh+Arabic:wght@400;600&display=swap";
+  "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&family=Noto+Nastaliq+Urdu:wght@600;700&family=Noto+Naskh+Arabic:wght@400;600&display=optional";
 
 // Render per request so the build needs no database. Shared public reads use the
 // storefront data cache, which is invalidated by the admin actions.
@@ -79,7 +70,6 @@ export default async function LangLayout({ children, params }: { children: React
   return (
     <html lang={l} dir={dict.dir} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: MOTION_BOOT }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         {/* Non-blocking: the stylesheet loads after first paint instead of delaying it. The
@@ -108,14 +98,9 @@ export default async function LangLayout({ children, params }: { children: React
         )}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData(jsonLd) }} />
         <SiteProvider value={{ lang: l, dict, site }}>
-        <MotionProviders>
-          <SmoothScroll />
-          <ScrollProgress />
-          <RevealManager />
           <Header lang={l} />
           {children}
           <Footer lang={l} />
-        </MotionProviders>
         </SiteProvider>
       </body>
     </html>

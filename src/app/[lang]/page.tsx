@@ -9,9 +9,7 @@ import { getAllProducts, getAllBundles } from "@/lib/data";
 import ProductCard from "@/components/ProductCard";
 import BundleCard from "@/components/BundleCard";
 import AnimatedTitle from "@/components/motion/AnimatedTitle";
-import HeroMotion from "@/components/motion/HeroMotion";
 import SpiceMarquee from "@/components/motion/SpiceMarquee";
-import SpotlightCard from "@/components/reactbits/SpotlightCard";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang: rawLang } = await params;
@@ -73,9 +71,9 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
             <Link className="inline-flex min-h-11 items-center underline underline-offset-4 md:min-h-0" href={"/" + lang + "/wholesale"}>{d.nav_wholesale}</Link>
           </nav>
         </div>
-        <HeroMotion
+        <div
           className="relative aspect-[2/1] w-full overflow-hidden rounded-2xl md:rounded-[1.75rem] bg-[#ead6af] md:aspect-[4/5]"
-          image={
+        >
             <picture>
               <source
                 type="image/webp"
@@ -91,8 +89,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
                 className="absolute inset-0 h-full w-full object-cover object-[center_68%]"
               />
             </picture>
-          }
-        />
+        </div>
       </section>
 
       <div id="home-selection">
@@ -148,15 +145,14 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
             {why.map((w, i) => {
               const [title, desc] = ur ? [w.titleUr, w.bodyUr] : [w.titleEn, w.bodyEn];
               return (
-                <SpotlightCard
+                <div
                   key={i}
-                  spotlightColor="rgba(232, 163, 61, 0.30)"
-                  className="group h-full rounded-2xl border border-cinnamon/10 bg-white/75 p-6 transition-transform duration-500 hover:-translate-y-1"
+                  className="group h-full rounded-2xl border border-cinnamon/10 bg-white/75 p-6"
                 >
                   <span className="font-heritage text-4xl text-turmeric/70 transition-colors duration-500 group-hover:text-chili">{String(i + 1).padStart(2, "0")}</span>
                   <h3 className="mt-2 font-semibold text-chili mb-1">{title}</h3>
                   <p className="text-sm opacity-80">{desc}</p>
-                </SpotlightCard>
+                </div>
               );
             })}
           </div>

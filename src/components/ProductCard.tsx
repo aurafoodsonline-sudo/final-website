@@ -4,7 +4,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { Lang, t } from "@/lib/constants";
 import AddToCartButton from "./AddToCartButton";
-import SpotlightCard from "./reactbits/SpotlightCard";
 import { parseGrammageOptions } from "@/lib/grammage";
 
 export default function ProductCard({ p, lang }: { p: any; lang: Lang }) {
@@ -20,9 +19,8 @@ export default function ProductCard({ p, lang }: { p: any; lang: Lang }) {
     p.websiteStockStatus === "limited" ? d.limited_stock : null;
   return (
     <Link data-depth="card" href={`/${lang}/product/${p.slug}`} className="group block h-full rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-chili">
-      <SpotlightCard
-        spotlightColor="rgba(232, 163, 61, 0.28)"
-        className="h-full rounded-2xl border border-cinnamon/10 bg-white/75 transition-[transform,box-shadow] duration-500 ease-out group-hover:-translate-y-1.5 group-hover:shadow-[0_22px_45px_-22px_rgba(74,44,29,0.55)]"
+      <div
+        className="relative overflow-hidden h-full rounded-2xl border border-cinnamon/10 bg-white/75 transition-[transform,box-shadow] duration-500 ease-out group-hover:-translate-y-1.5 group-hover:shadow-[0_22px_45px_-22px_rgba(74,44,29,0.55)]"
       >
       <div className="relative aspect-square overflow-hidden bg-cream">
         <Image src={image} alt={alt} fill sizes="(max-width: 768px) 50vw, 25vw" className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.07]" />
@@ -48,7 +46,7 @@ export default function ProductCard({ p, lang }: { p: any; lang: Lang }) {
           </div>
         )}
       </div>
-      </SpotlightCard>
+      </div>
     </Link>
   );
 }
