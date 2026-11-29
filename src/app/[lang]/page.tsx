@@ -60,23 +60,9 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
       <section id="home-intro" aria-labelledby="home-hero-title" className="storefront-hero">
         <div className="home-hero-stage">
           <p className="home-hero-caption">{d.hero_title}</p>
-          <h1 id="home-hero-title" className="home-hero-title font-heritage">
-            <span className="sr-only">{site.siteName}</span>
-            <svg aria-hidden="true" viewBox="0 0 1000 150" preserveAspectRatio="none">
-              <defs>
-                <linearGradient id="hero-title-metal" x2="0.25" y2="1">
-                  <stop offset="0" stopColor="#315257" />
-                  <stop offset="0.56" stopColor="#122535" />
-                  <stop offset="1" stopColor="#496769" />
-                </linearGradient>
-              </defs>
-              <text x="500" y="112" textAnchor="middle" textLength="974" lengthAdjust="spacingAndGlyphs">
-                {site.siteName}
-              </text>
-            </svg>
-          </h1>
+          <h1 id="home-hero-title" className="home-hero-title font-heritage"><span dir="auto">{site.siteName}</span></h1>
           <div className="home-hero-visual">
-            <picture className="relative block">
+            <picture className="relative block h-full w-full">
               <source
                 type="image/webp"
                 srcSet="/images/spice-cutout-480.webp 480w, /images/spice-cutout-900.webp 900w, /images/spice-cutout-1536.webp 1536w"
@@ -89,7 +75,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
                 width={900}
                 height={450}
                 fetchPriority="high"
-                className="block h-auto w-full"
+                className="block h-full w-full object-contain"
               />
             </picture>
           </div>

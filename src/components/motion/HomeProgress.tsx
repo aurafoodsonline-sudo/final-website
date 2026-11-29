@@ -10,6 +10,15 @@ export default function HomeProgress({ lang }: { lang: Lang }) {
 
   useEffect(() => {
     const elements = sections.map((id) => document.getElementById(id));
+    const hero = elements[0];
+    const header = document.querySelector("body > header");
+    const measureHeader = () => {
+      if (hero && header) hero.style.setProperty("--hero-header-height", `${header.offsetHeight}px`);
+    };
+    const headerObserver = new ResizeObserver(measureHeader);
+    if (header) headerObserver.observe(header);
+    measureHeader();
+
     let observer: IntersectionObserver | undefined;
     const observe = () => {
       observer?.disconnect();
@@ -27,6 +36,8 @@ export default function HomeProgress({ lang }: { lang: Lang }) {
     observe();
     window.addEventListener("resize", observe);
     return () => {
+      headerObserver.disconnect();
+      hero?.style.removeProperty("--hero-header-height");
       observer?.disconnect();
       window.removeEventListener("resize", observe);
     };
