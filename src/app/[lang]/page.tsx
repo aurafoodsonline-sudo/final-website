@@ -51,7 +51,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   );
 
   return (
-    <main className="storefront-home">
+    <main>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData({
         "@context": "https://schema.org", "@type": "WebSite", "@id": SITE_URL + "/#website",
         name: SITE_NAME, alternateName: ["AuraFoods", "aurafoods.online"], url: SITE_URL + "/", inLanguage: ["en", "ur"], publisher: { "@id": SITE_URL + "/#organization" },
@@ -66,7 +66,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
               <source
                 type="image/webp"
                 srcSet="/images/spice-cutout-480.webp 480w, /images/spice-cutout-900.webp 900w, /images/spice-cutout-1536.webp 1536w"
-                sizes="(max-width: 767px) calc(100vw - 32px), (max-width: 960px) 80vw, 768px"
+                sizes="(max-width: 639px) calc(100vw - 32px), (max-width: 861px) 78vw, (max-width: 1023px) 672px, 768px"
               />
               {/* The cutout has a 2:1 intrinsic ratio, so it reserves space before decoding. */}
               <img
@@ -139,8 +139,6 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
       </div>
 
       <section id="home-promise" className="grain relative overflow-hidden bg-cardamom/10 py-10 md:py-24">
-        <div aria-hidden="true" data-speed="0.35" className="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full bg-turmeric/25 blur-3xl" />
-        <div aria-hidden="true" data-speed="-0.3" className="pointer-events-none absolute -bottom-24 -right-16 h-80 w-80 rounded-full bg-chili/15 blur-3xl" />
         <div className="relative max-w-6xl mx-auto px-4">
           <div className="text-center mb-12">
             <p data-reveal="fade" className="eyebrow justify-center mb-3">{ur ? "ہمارا وعدہ" : "Our promise"}</p>
@@ -152,7 +150,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
               return (
                 <div
                   key={i}
-                  className={i === 0 ? "home-scroll-card h-full rounded-xl border border-chili/20 bg-white p-6 sm:col-span-2" : "home-scroll-card h-full rounded-xl border border-cinnamon/10 bg-white/75 p-6"}
+                  className={i === 0 ? "h-full rounded-xl border border-chili/20 bg-white p-6 sm:col-span-2" : "h-full rounded-xl border border-cinnamon/10 bg-white/75 p-6"}
                 >
                   <h3 className="mt-2 font-semibold text-chili mb-1">{title}</h3>
                   <p className="text-sm opacity-80">{desc}</p>
@@ -210,7 +208,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
               width={512}
               height={512}
               sizes="(max-width: 767px) 44vw, 224px"
-              className="home-scroll-logo h-auto w-[44vw] max-w-56 rounded-full"
+              className="h-auto w-[44vw] max-w-56 rounded-full"
             />
           </Link>
           <div className="flex flex-col items-start justify-center px-6 py-9 md:p-12">

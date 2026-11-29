@@ -41,7 +41,7 @@ export default function Header({ lang }: { lang: Lang }) {
           <Image src="/images/logo.jpg" alt="Aura Foods" width={44} height={44} className="rounded-full" />
           <span className="font-heritage text-lg md:text-xl text-chili hidden sm:inline">Aura Foods</span>
         </Link>
-        <nav className="hidden md:flex items-center gap-5 text-sm font-medium">
+        <nav className="hidden lg:flex items-center gap-5 text-sm font-medium">
           {nav.map(([href, label]) => (
             <Link key={href} href={href} aria-current={isActive(href) ? "page" : undefined} className={`nav-link hover:text-chili transition-colors ${isActive(href) ? "text-chili is-active" : ""}`}>{label}</Link>
           ))}
@@ -58,7 +58,7 @@ export default function Header({ lang }: { lang: Lang }) {
           </Link>
         </div>
       </div>
-      <nav className="md:hidden flex flex-wrap justify-center gap-x-4 gap-y-2 px-4 pb-2 text-sm">
+      <nav className="lg:hidden flex flex-wrap justify-center gap-x-4 gap-y-2 px-4 pb-2 text-sm">
         {nav.map(([href, label]) => (
           <Link key={href} href={href} aria-current={isActive(href) ? "page" : undefined} className={`hover:text-chili ${isActive(href) ? "text-chili font-medium" : ""}`}>{label}</Link>
         ))}

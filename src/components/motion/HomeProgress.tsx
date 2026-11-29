@@ -10,23 +10,25 @@ export default function HomeProgress({ lang }: { lang: Lang }) {
 
   useEffect(() => {
     const elements = sections.map((id) => document.getElementById(id));
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const line = window.innerHeight * 0.55;
-      setStep(elements.reduce((current, element, index) =>
-        element && element.getBoundingClientRect().top < line ? index + 1 : current, 1));
+    let observer: IntersectionObserver | undefined;
+    const observe = () => {
+      observer?.disconnect();
+      const line = Math.round(window.innerHeight * 0.55);
+      const update = () => setStep(elements.reduce((current, element, index) =>
+        element && element.getBoundingClientRect().top <= line ? index + 1 : current, 1));
+      observer = new IntersectionObserver(update, {
+        rootMargin: `0px 0px -${window.innerHeight - line}px 0px`,
+      });
+      elements.forEach((element) => {
+        if (element) observer?.observe(element);
+      });
+      update();
     };
-    const queue = () => {
-      if (!frame) frame = window.requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", queue, { passive: true });
-    window.addEventListener("resize", queue);
+    observe();
+    window.addEventListener("resize", observe);
     return () => {
-      window.removeEventListener("scroll", queue);
-      window.removeEventListener("resize", queue);
-      window.cancelAnimationFrame(frame);
+      observer?.disconnect();
+      window.removeEventListener("resize", observe);
     };
   }, []);
 
