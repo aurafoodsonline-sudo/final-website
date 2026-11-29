@@ -11,7 +11,7 @@ export default function HomeProgress({ lang }: { lang: Lang }) {
   useEffect(() => {
     const elements = sections.map((id) => document.getElementById(id));
     const hero = elements[0];
-    const header = document.querySelector("body > header");
+    const header = document.querySelector<HTMLElement>("body > header");
     const measureHeader = () => {
       if (hero && header) hero.style.setProperty("--hero-header-height", `${header.offsetHeight}px`);
     };
