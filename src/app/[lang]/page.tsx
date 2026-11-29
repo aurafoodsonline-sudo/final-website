@@ -1,8 +1,9 @@
 import { pageMetadata, structuredData } from "@/lib/seo";
-import { getT, getSiteInfo, getContent } from "@/lib/site";
+import { getT, getSiteInfo, getContent, getShoppingQuestions } from "@/lib/site";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
+import ShoppingQuestions from "@/components/ShoppingQuestions";
 import HomeProgress from "@/components/motion/HomeProgress";
 import { DICT, Lang, SITE_NAME, SITE_URL } from "@/lib/constants";
 import { getAllProducts, getAllBundles } from "@/lib/data";
@@ -25,6 +26,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   const [d, products, site, why, testimonials, bundles] = await Promise.all([
     getT(lang), getAllProducts(), getSiteInfo(), getContent("why"), getContent("testimonial"), getAllBundles(),
   ]);
+  const questions = (await getShoppingQuestions(lang, site.delivery)).filter(({ question, answer }) => question.trim() && answer.trim()).slice(0, 3);
   const bestSellers = products.filter((p) => p.bestSeller);
   const newArrivals = products.filter((p) => p.newArrival);
   const ur = lang === "ur";
@@ -173,6 +175,19 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           </div>
         </div>
       </section>
+
+      {questions.length > 0 && (
+        <section id="shopping-questions" aria-labelledby="shopping-questions-title" className="mx-auto grid max-w-6xl gap-6 px-4 py-12 md:grid-cols-[1fr_1.6fr] md:gap-12 md:px-6 md:py-16">
+          <div>
+            <h2 id="shopping-questions-title" className="font-heritage text-3xl font-semibold">{ur ? "خریداری سے پہلے" : "Before you order"}</h2>
+            <Link href={"/" + lang + "/faq"} className="group mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg border border-chili/30 px-4 py-2 text-sm font-semibold text-chili hover:bg-chili/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-chili">
+              {ur ? "تمام سوالات دیکھیں" : "View all questions"}
+              <span aria-hidden="true" className="motion-safe:transition-transform motion-safe:group-hover:translate-x-1 motion-safe:group-focus-visible:translate-x-1 motion-safe:rtl:group-hover:-translate-x-1 motion-safe:rtl:group-focus-visible:-translate-x-1">{ur ? "←" : "→"}</span>
+            </Link>
+          </div>
+          <ShoppingQuestions entries={questions} />
+        </section>
+      )}
 
       <section id="home-finish" data-no-depth className="px-4 py-14 md:px-6 md:py-20">
         <div className="mx-auto grid max-w-6xl overflow-hidden rounded-xl border border-chili/15 storefront-showcase text-cinnamon md:grid-cols-2">

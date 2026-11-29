@@ -4,7 +4,7 @@ import { db } from "@/db";
 import { cacheStorefront } from "@/lib/storefront-cache";
 import { settings, contentItems, pages } from "@/db/schema";
 import { DICT, type Lang, type Dict } from "@/lib/constants";
-import { DEFAULT_DELIVERY_RATES, parseRate, type DeliveryRates } from "@/lib/pricing";
+import { DEFAULT_DELIVERY_RATES, deliveryRuleText, parseRate, type DeliveryRates } from "@/lib/pricing";
 
 // Everything a page needs about the business, read from Admin → Settings (database).
 export type SiteInfo = {
@@ -77,3 +77,12 @@ export const getFooterPolicies = cacheStorefront("footer-policies", async () => 
   }).from(pages).where(inArray(pages.slug, FOOTER_POLICY_SLUGS));
   return FOOTER_POLICY_SLUGS.flatMap((slug) => rows.filter((row) => row.slug === slug));
 });
+
+export async function getShoppingQuestions(lang: Lang, delivery: DeliveryRates) {
+  const deliveryRule = deliveryRuleText(lang, delivery);
+  return (await getContent("faq")).map((faq) => ({
+    id: faq.id,
+    question: lang === "ur" ? faq.titleUr || faq.titleEn : faq.titleEn,
+    answer: (lang === "ur" ? faq.bodyUr || faq.bodyEn : faq.bodyEn).replaceAll("{delivery_rule}", deliveryRule),
+  }));
+}

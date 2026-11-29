@@ -78,6 +78,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
           ) : (
             <div data-reveal="up" data-reveal-delay="0.2" className="mb-6">
               <ProductPurchase
+                lang={lang}
                 options={grammageOptions}
                 product={{ id: p.id, slug: p.slug, name, image }}
                 sizeLabel={ur ? "سائز" : "Size"}
