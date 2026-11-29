@@ -50,7 +50,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   );
 
   return (
-    <main>
+    <main className="storefront-home">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData({
         "@context": "https://schema.org", "@type": "WebSite", "@id": SITE_URL + "/#website",
         name: SITE_NAME, alternateName: ["AuraFoods", "aurafoods.online"], url: SITE_URL + "/", inLanguage: ["en", "ur"], publisher: { "@id": SITE_URL + "/#organization" },
@@ -70,7 +70,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           </nav>
         </div>
         <div
-          className="relative aspect-[5/4] w-full overflow-hidden rounded-lg border border-chili/20 bg-cinnamon/10 md:aspect-square"
+          className="home-scroll-photo relative aspect-[5/4] w-full overflow-hidden rounded-lg border border-chili/20 bg-cinnamon/10 md:aspect-square"
         >
             <picture>
               <source
@@ -144,7 +144,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
               return (
                 <div
                   key={i}
-                  className={i === 0 ? "h-full rounded-xl border border-chili/20 bg-white p-6 sm:col-span-2" : "h-full rounded-xl border border-cinnamon/10 bg-white/75 p-6"}
+                  className={i === 0 ? "home-scroll-card h-full rounded-xl border border-chili/20 bg-white p-6 sm:col-span-2" : "home-scroll-card h-full rounded-xl border border-cinnamon/10 bg-white/75 p-6"}
                 >
                   <h3 className="mt-2 font-semibold text-chili mb-1">{title}</h3>
                   <p className="text-sm opacity-80">{desc}</p>
@@ -202,7 +202,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
               width={512}
               height={512}
               sizes="(max-width: 767px) 44vw, 224px"
-              className="h-auto w-[44vw] max-w-56 rounded-full"
+              className="home-scroll-logo h-auto w-[44vw] max-w-56 rounded-full"
             />
           </Link>
           <div className="flex flex-col items-start justify-center px-6 py-9 md:p-12">
