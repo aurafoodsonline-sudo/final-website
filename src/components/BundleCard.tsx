@@ -6,9 +6,9 @@ import AddToCartButton from "./AddToCartButton";
 export default function BundleCard({ bundle, lang }: { bundle: any; lang: Lang }) {
   const name = lang === "ur" ? bundle.nameUr : bundle.nameEn;
   return (
-    <Link data-depth="card" href={`/${lang}/bundle/${bundle.slug}`} className="group block h-full rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-chili">
+    <Link data-depth="card" href={`/${lang}/bundle/${bundle.slug}`} className="storefront-card group block h-full rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-chili">
       <div
-        className="relative overflow-hidden h-full rounded-xl border border-cinnamon/15 bg-cardamom/10 transition-colors group-hover:border-chili/45"
+        className="storefront-card-body relative overflow-hidden h-full rounded-xl border border-cinnamon/15 bg-cardamom/10 transition-colors group-hover:border-chili/45"
       >
       <div className="relative aspect-square overflow-hidden bg-cream">
         <Image src={bundle.image || "/images/logo.jpg"} alt={name} fill sizes="(max-width: 768px) 50vw, 33vw" className="object-contain" />

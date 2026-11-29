@@ -53,6 +53,28 @@ body {
   mask-image: linear-gradient(to bottom, transparent 0%, #000 7%, #000 91%, transparent 100%);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .storefront-cart-feedback[data-added="true"] .storefront-cart-confirmation,
+  .storefront-disclosure[open] .storefront-disclosure-answer {
+    animation: storefront-settle 170ms ease-out both;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .storefront-card-body {
+    transition: transform 180ms ease-out, border-color 180ms ease-out;
+  }
+
+  .storefront-card:is(:hover, :focus-visible) .storefront-card-body {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes storefront-settle {
+  from { transform: translateY(3px); }
+  to { transform: translateY(0); }
+}
+
 /* Animated underline for header links */
 .nav-link {
   position: relative;

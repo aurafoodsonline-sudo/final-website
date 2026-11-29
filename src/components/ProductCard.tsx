@@ -18,9 +18,9 @@ export default function ProductCard({ p, lang }: { p: any; lang: Lang }) {
     p.websiteStockStatus === "out_of_stock" ? d.out_of_stock :
     p.websiteStockStatus === "limited" ? d.limited_stock : null;
   return (
-    <Link data-depth="card" href={`/${lang}/product/${p.slug}`} className="group block h-full rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-chili">
+    <Link data-depth="card" href={`/${lang}/product/${p.slug}`} className="storefront-card group block h-full rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-chili">
       <div
-        className="relative overflow-hidden h-full rounded-xl border border-cinnamon/15 bg-white transition-colors group-hover:border-chili/45"
+        className="storefront-card-body relative overflow-hidden h-full rounded-xl border border-cinnamon/15 bg-white transition-colors group-hover:border-chili/45"
       >
       <div className="relative aspect-square overflow-hidden bg-cream">
         <Image src={image} alt={alt} fill sizes="(max-width: 768px) 50vw, 25vw" className="object-contain" />

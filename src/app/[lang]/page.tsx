@@ -61,7 +61,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           <h1 className="mt-2 break-words font-heritage text-[clamp(2.25rem,10vw,3rem)] font-bold leading-tight text-cinnamon md:text-7xl"><span dir="auto">{site.siteName}</span></h1>
           <p className="mt-2 max-w-lg font-heritage text-xl leading-snug md:mt-4 text-cinnamon md:text-3xl">{d.hero_title}</p>
           <Link href={"/" + lang + "/shop"} className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-3 md:mt-6 md:w-auto rounded-lg bg-chili px-6 py-3 font-semibold text-white shadow-sm transition-colors hover:bg-cinnamon focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-chili group">
-            {shopLabel}<span className="motion-safe:transition-transform motion-safe:group-hover:translate-x-1 motion-safe:rtl:group-hover:-translate-x-1" aria-hidden="true">{ur ? "←" : "→"}</span>
+            {shopLabel}<span className="motion-safe:transition-transform motion-safe:group-hover:translate-x-1 motion-safe:group-focus-visible:translate-x-1 motion-safe:rtl:group-hover:-translate-x-1 motion-safe:rtl:group-focus-visible:-translate-x-1" aria-hidden="true">{ur ? "←" : "→"}</span>
           </Link>
           <nav aria-label={ur ? "آورا فوڈز کے بارے میں مزید" : "More about Aura Foods"} className="mt-1 flex flex-wrap gap-x-4 text-sm md:mt-5 md:gap-x-5">
             <Link className="inline-flex min-h-11 items-center underline underline-offset-4 md:min-h-0" href={"/" + lang + "/about"}>{d.hero_cta2}</Link>
@@ -165,7 +165,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
             {testimonials.map((tm, i) => {
               const [name, city, text] = ur ? [tm.titleUr, tm.extraUr ?? "", tm.bodyUr] : [tm.titleEn, tm.extraEn ?? "", tm.bodyEn];
               return (
-                <figure key={i} className="relative h-full rounded-2xl bg-white/80 p-6 pt-10 shadow-[0_18px_40px_-28px_rgba(74,44,29,0.6)] transition-transform duration-500 hover:-rotate-1 hover:-translate-y-1">
+                <figure key={i} className="relative h-full rounded-2xl bg-white/80 p-6 pt-10 shadow-[0_18px_40px_-28px_rgba(74,44,29,0.6)]">
                   <span aria-hidden="true" className="absolute top-2 start-5 font-heritage text-6xl leading-none text-turmeric/60">&ldquo;</span>
                   <blockquote className="text-sm italic opacity-90">{text}</blockquote>
                   <figcaption className="text-sm font-semibold mt-4 text-chili">{name} — {city}</figcaption>
