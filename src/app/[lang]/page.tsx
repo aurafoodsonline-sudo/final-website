@@ -27,6 +27,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
     getT(lang), getAllProducts(), getSiteInfo(), getContent("why"), getContent("testimonial"), getAllBundles(),
   ]);
   const questions = (await getShoppingQuestions(lang, site.delivery)).filter(({ question, answer }) => question.trim() && answer.trim()).slice(0, 3);
+  const categoryCount = new Set(products.map(({ categoryId }) => categoryId).filter((id) => id != null)).size;
   const bestSellers = products.filter((p) => p.bestSeller);
   const newArrivals = products.filter((p) => p.newArrival);
   const ur = lang === "ur";
@@ -56,37 +57,44 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         name: SITE_NAME, alternateName: ["AuraFoods", "aurafoods.online"], url: SITE_URL + "/", inLanguage: ["en", "ur"], publisher: { "@id": SITE_URL + "/#organization" },
       }) }} />
       <HomeProgress lang={lang} />
-      <section id="home-intro" data-no-depth data-no-reveal className="storefront-hero mx-auto grid max-w-6xl items-center gap-5 border border-chili/15 px-4 py-5 md:grid-cols-2 md:gap-14 md:px-10 md:py-12">
-        <div className="min-w-0">
-          <h1 className="mt-2 break-words font-heritage text-[clamp(2.25rem,10vw,3rem)] font-bold leading-tight text-cinnamon md:text-7xl"><span dir="auto">{site.siteName}</span></h1>
-          <p className="mt-2 max-w-lg font-heritage text-xl leading-snug md:mt-4 text-cinnamon md:text-3xl">{d.hero_title}</p>
-          <Link href={"/" + lang + "/shop"} className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-3 md:mt-6 md:w-auto rounded-lg bg-chili px-6 py-3 font-semibold text-white shadow-sm transition-colors hover:bg-cinnamon focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-chili group">
-            {shopLabel}<span className="motion-safe:transition-transform motion-safe:group-hover:translate-x-1 motion-safe:group-focus-visible:translate-x-1 motion-safe:rtl:group-hover:-translate-x-1 motion-safe:rtl:group-focus-visible:-translate-x-1" aria-hidden="true">{ur ? "←" : "→"}</span>
-          </Link>
-          <nav aria-label={ur ? "آورا فوڈز کے بارے میں مزید" : "More about Aura Foods"} className="mt-1 flex flex-wrap gap-x-4 text-sm md:mt-5 md:gap-x-5">
-            <Link className="inline-flex min-h-11 items-center underline underline-offset-4 md:min-h-0" href={"/" + lang + "/about"}>{d.hero_cta2}</Link>
-            <Link className="inline-flex min-h-11 items-center underline underline-offset-4 md:min-h-0" href={"/" + lang + "/faq"}>{d.nav_faq}</Link>
-            <Link className="inline-flex min-h-11 items-center underline underline-offset-4 md:min-h-0" href={"/" + lang + "/wholesale"}>{d.nav_wholesale}</Link>
-          </nav>
-        </div>
-        <div
-          className="home-scroll-photo relative aspect-[5/4] w-full overflow-hidden rounded-lg border border-chili/20 bg-cinnamon/10 md:aspect-square"
-        >
-            <picture>
+      <section id="home-intro" aria-labelledby="home-hero-title" className="storefront-hero">
+        <div className="home-hero-stage">
+          <p className="home-hero-caption">{d.hero_title}</p>
+          <h1 id="home-hero-title" className="home-hero-title font-heritage"><span dir="auto">{site.siteName}</span></h1>
+          <div className="home-hero-visual">
+            <picture className="home-scroll-photo relative block">
               <source
                 type="image/webp"
-                srcSet="/images/home-banner-480.webp 480w, /images/home-banner-828.webp 828w, /images/home-banner-922.webp 922w"
-                sizes="(max-width: 767px) calc(100vw - 32px), (max-width: 1152px) 50vw, 530px"
+                srcSet="/images/spice-cutout-480.webp 480w, /images/spice-cutout-900.webp 900w, /images/spice-cutout-1536.webp 1536w"
+                sizes="(max-width: 767px) calc(100vw - 32px), (max-width: 960px) 80vw, 768px"
               />
+              {/* The cutout has a 2:1 intrinsic ratio, so it reserves space before decoding. */}
               <img
-                src="/images/home-banner.jpg"
-                alt={ur ? "آورا فوڈز کے مصالحے" : "Bowls of spices beside a brass mortar and pestle"}
-                width={922}
-                height={1152}
+                src="/images/spice-cutout-900.webp"
+                alt={ur ? "پیتل کی ہاون دستے کے ساتھ آورا فوڈز کے مصالحے" : "Aura Foods spices arranged around an antique brass mortar and pestle"}
+                width={900}
+                height={450}
                 fetchPriority="high"
-                className="absolute inset-0 h-full w-full object-cover object-[center_60%]"
+                className="block h-auto w-full"
               />
             </picture>
+          </div>
+        </div>
+        <div className="home-hero-footer">
+          <nav aria-label={ur ? "آورا فوڈز کی خریداری" : "Shop and explore Aura Foods"} className="home-hero-dock">
+            <Link href={"/" + lang + "/shop"} className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-chili px-5 py-2 font-semibold text-white transition-colors hover:bg-cinnamon focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chili">
+              {shopLabel}<span aria-hidden="true" className="motion-safe:transition-transform motion-safe:group-hover:translate-x-1 motion-safe:rtl:group-hover:-translate-x-1">{ur ? "←" : "→"}</span>
+            </Link>
+            <Link className="home-hero-secondary" href={"/" + lang + "/about"}>{d.hero_cta2}</Link>
+            <Link className="home-hero-secondary" href={"/" + lang + "/faq"}>{d.nav_faq}</Link>
+            <Link className="home-hero-secondary" href={"/" + lang + "/wholesale"}>{d.nav_wholesale}</Link>
+          </nav>
+          <div className="home-hero-stat home-hero-stat-start">
+            <strong>{products.length}</strong><span>{ur ? "مصنوعات" : "Catalog products"}</span>
+          </div>
+          <div className="home-hero-stat home-hero-stat-end">
+            <strong>{categoryCount}</strong><span>{ur ? "مصنوعات کے زمرے" : "Product categories"}</span>
+          </div>
         </div>
       </section>
 
