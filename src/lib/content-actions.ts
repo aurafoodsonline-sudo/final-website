@@ -6,7 +6,7 @@ import { STOREFRONT_CACHE_TAG } from "@/lib/storefront-cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
 import { adminUsers, contentItems, messages, pages, settings } from "@/db/schema";
-import { requireAdmin } from "@/lib/auth";
+import { createSession, requireAdmin } from "@/lib/auth";
 import { saveUploadedImage } from "@/lib/uploads";
 import { DICT } from "@/lib/constants";
 
@@ -35,11 +35,16 @@ async function upsertSetting(key: string, value: string) {
 // ---------------------------------------------------------------------------
 // MESSAGES (contact + support inbox)
 // ---------------------------------------------------------------------------
+function messageReturnPath(fd: FormData) {
+  const back = text(fd, "back");
+  return /^\/admin\/messages\?show=(new|read|archived|all)$/.test(back) ? back : "/admin/messages";
+}
+
 export async function setMessageStatus(fd: FormData) {
   await requireAdmin();
   const id = Number(fd.get("id"));
   const status = text(fd, "status");
-  const back = text(fd, "back") || "/admin/messages";
+  const back = messageReturnPath(fd);
   if (!["new", "read", "archived"].includes(status)) fail(back, "Unknown status.");
   await db.update(messages).set({ status }).where(eq(messages.id, id));
   revalidatePath("/admin", "layout");
@@ -48,7 +53,7 @@ export async function setMessageStatus(fd: FormData) {
 
 export async function deleteMessage(fd: FormData) {
   await requireAdmin();
-  const back = text(fd, "back") || "/admin/messages";
+  const back = messageReturnPath(fd);
   await db.delete(messages).where(eq(messages.id, Number(fd.get("id"))));
   revalidatePath("/admin", "layout");
   done(back, "Message deleted.");
@@ -173,9 +178,15 @@ export async function changePassword(fd: FormData) {
   const next = String(fd.get("newPassword") ?? "");
   const confirm = String(fd.get("confirmPassword") ?? "");
   const [user] = await db.select().from(adminUsers).where(eq(adminUsers.id, Number(session.adminId)));
-  if (!user || !(await bcrypt.compare(current, user.passwordHash))) fail(back, "Your current password is not correct.");
+  if (!user || current.length > 2048 || !(await bcrypt.compare(current, user.passwordHash))) fail(back, "Your current password is not correct.");
   if (next.length < 10) fail(back, "The new password must be at least 10 characters.");
+  if (Buffer.byteLength(next) > 72) fail(back, "The new password must be at most 72 bytes.");
   if (next !== confirm) fail(back, "The two new passwords do not match.");
-  await db.update(adminUsers).set({ passwordHash: await bcrypt.hash(next, 10) }).where(eq(adminUsers.id, user.id));
+  const passwordHash = await bcrypt.hash(next, 10);
+  const [updated] = await db.update(adminUsers).set({ passwordHash })
+    .where(and(eq(adminUsers.id, user.id), eq(adminUsers.passwordHash, user.passwordHash)))
+    .returning();
+  if (!updated) fail(back, "Your password changed during this request. Please log in again.");
+  await createSession(updated);
   done(back, "Password changed.");
 }

@@ -1,35 +1,38 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { reviews, orders, orderItems } from "@/db/schema";
-import { eq, and, sql } from "drizzle-orm";
+import { asc, eq, and, sql } from "drizzle-orm";
 import { getPublicOrigin, getRefererPath } from "@/lib/request-origin";
+import { PUBLIC_FORM_MAX_BYTES, readBoundedForm } from "@/lib/request-form";
 
 export async function POST(req: NextRequest) {
-  const fd = await req.formData();
+  const origin = getPublicOrigin(req);
+  const back = getRefererPath(req, "/en/shop");
+  const redirectWith = (status: string) => NextResponse.redirect(new URL(`${back}?review=${status}#reviews`, origin), 303);
+
+  const fd = await readBoundedForm(req, PUBLIC_FORM_MAX_BYTES);
+  if (!fd) return redirectWith("missing");
   const productId = Number(fd.get("productId"));
   const customerName = String(fd.get("customerName") ?? "").trim();
   const customerEmail = String(fd.get("customerEmail") ?? "").trim().toLowerCase();
   const rating = Math.min(5, Math.max(1, Math.round(Number(fd.get("rating")) || 5)));
   const bodyText = String(fd.get("body") ?? "").trim();
 
-  const origin = getPublicOrigin(req);
-  const back = getRefererPath(req, "/en/shop");
-  const redirectWith = (status: string) => NextResponse.redirect(new URL(`${back}?review=${status}#reviews`, origin), 303);
-
-  if (!productId || !customerName || !customerEmail || !bodyText) return redirectWith("missing");
+  if (!Number.isInteger(productId) || productId < 1 || productId > 2_147_483_647 ||
+      !customerName || customerName.length > 160 || !customerEmail || customerEmail.length > 254 ||
+      !bodyText || bodyText.length > 5000) return redirectWith("missing");
 
   // Verified Purchase gate: Email -> Order -> Product.
-  const matchingOrders = await db.select().from(orders).where(sql`lower(${orders.customerEmail}) = ${customerEmail}`);
-  let verifiedOrderId: number | null = null;
-  for (const o of matchingOrders) {
-    const items = await db.select().from(orderItems).where(and(eq(orderItems.orderId, o.id), eq(orderItems.productId, productId)));
-    if (items.length > 0) { verifiedOrderId = o.id; break; }
-  }
-  if (!verifiedOrderId) return redirectWith("unverified");
+  const [order] = await db.select({ id: orders.id }).from(orders)
+    .innerJoin(orderItems, eq(orderItems.orderId, orders.id))
+    .where(and(sql`lower(${orders.customerEmail}) = ${customerEmail}`, eq(orderItems.productId, productId)))
+    .orderBy(asc(orders.id))
+    .limit(1);
+  if (!order) return redirectWith("unverified");
 
   await db.insert(reviews).values({
     productId, customerName, customerEmail, rating, body: bodyText,
-    verifiedOrderId, status: "pending", createdAt: new Date().toISOString(),
+    verifiedOrderId: order.id, status: "pending", createdAt: new Date().toISOString(),
   });
   return redirectWith("thanks");
 }

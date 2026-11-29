@@ -18,11 +18,12 @@ async function sendCloudMessage(to: string, payload: Record<string, unknown>) {
       method: "POST",
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       body: JSON.stringify({ messaging_product: "whatsapp", to: normalizeWhatsAppPhone(to), ...payload }),
+      signal: AbortSignal.timeout(5000),
     });
     const body = await response.json().catch(() => null);
     if (!response.ok) {
-      console.error("[WhatsApp Cloud API error]", response.status, JSON.stringify(body));
       const apiError = body?.error;
+      console.error("[WhatsApp Cloud API error]", response.status, apiError?.code ?? "", apiError?.error_subcode ?? "");
       const reason = [
         apiError?.message,
         apiError?.error_user_msg,
@@ -33,29 +34,22 @@ async function sendCloudMessage(to: string, payload: Record<string, unknown>) {
       return { status: "no_response" as const, reason };
     }
     return { status: "sent" as const };
-  } catch (error) {
-    console.error("[WhatsApp request error]", error);
+  } catch {
+    console.error("[WhatsApp] Request did not complete.");
     return { status: "no_response" as const, reason: "network_error" };
   }
 }
 
-// Real Meta WhatsApp Business Cloud API call, wired but inert until env credentials exist
-// (WHATSAPP_TOKEN / WHATSAPP_PHONE_NUMBER_ID). Falls back to a clearly-logged stub so the
-// order-confirmation workflow (Section 11) can be exercised end-to-end before those exist.
+// Send the approved order template when WhatsApp automation and credentials are available.
 export async function sendWhatsAppOrderConfirmation(order: {
-  orderNumber: string; customerName: string; customerPhone: string; itemsText: string;
-  subtotal: number; deliveryCharges: number; total: number; paymentMethod: string;
-  customerAddress: string; createdAt: string;
+  orderNumber: string; customerName: string; customerPhone: string;
 }) {
   const enabled = (await getSetting("whatsapp_automation_enabled", "true")) === "true";
   if (!enabled) return { status: "not_sent" as const };
 
-  const message = `Aura Foods - Order Confirmed\n\nAssalam-o-Alaikum ${order.customerName}!\n\nOrder ID: #${order.orderNumber}\n\nThank you for your order.`;
-
   const templateName = process.env.WHATSAPP_TEMPLATE_NAME;
   if (!process.env.WHATSAPP_TOKEN || !process.env.WHATSAPP_PHONE_NUMBER_ID) {
-    console.log("[WhatsApp STUB — no live credentials] would send to", order.customerPhone, ":\n", message);
-    return { status: "not_sent" as const, stub: true };
+    return { status: "not_sent" as const, reason: "not configured yet (no WhatsApp credentials)" };
   }
   if (!templateName) {
     console.error("[WhatsApp config error] WHATSAPP_TEMPLATE_NAME is required for automatic order messages. Create and approve a Meta template first.");

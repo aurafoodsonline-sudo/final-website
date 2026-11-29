@@ -1,8 +1,8 @@
 import { cache } from "react";
 import { cacheStorefront } from "./storefront-cache";
 import { db } from "../db";
-import { categories, products, bundles, bundleItems, orders, orderItems, reviews, settings } from "../db/schema";
-import { eq, and, sql, desc, inArray } from "drizzle-orm";
+import { categories, products, bundles, bundleItems, reviews, settings } from "../db/schema";
+import { eq, and, desc, inArray } from "drizzle-orm";
 import { DEFAULT_DELIVERY_RATES, DELIVERY_CHARGE_KEY, FREE_DELIVERY_FROM_KEY, parseRate, type DeliveryRates } from "./pricing";
 
 export const getCategories = cache(cacheStorefront("categories", async () => {
@@ -48,16 +48,6 @@ export async function getDeliveryRates(): Promise<DeliveryRates> {
     deliveryCharge: parseRate(rates.get(DELIVERY_CHARGE_KEY), DEFAULT_DELIVERY_RATES.deliveryCharge),
     freeDeliveryFrom: parseRate(rates.get(FREE_DELIVERY_FROM_KEY), DEFAULT_DELIVERY_RATES.freeDeliveryFrom),
   };
-}
-
-// Random, human-friendly order reference that is guaranteed not to exist yet.
-export async function genOrderNumber() {
-  for (let attempt = 0; attempt < 20; attempt++) {
-    const candidate = `AF-${Math.floor(100000 + Math.random() * 900000)}`;
-    const existing = await db.select({ id: orders.id }).from(orders).where(eq(orders.orderNumber, candidate));
-    if (existing.length === 0) return candidate;
-  }
-  return `AF-${Date.now()}`;
 }
 
 export async function getApprovedReviews(productId: number) {

@@ -47,6 +47,7 @@ export default async function LangLayout({ children, params }: { children: React
   const { lang } = await params;
   const l = (lang === "ur" ? "ur" : "en") as Lang;
   const [dict, site] = await Promise.all([getT(l), getSiteInfo()]);
+  const pixelId = process.env.NEXT_PUBLIC_FACEBOOK_PIXEL_ID?.trim();
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -88,10 +89,10 @@ export default async function LangLayout({ children, params }: { children: React
         />
       </head>
       <body className="storefront font-body">
-        {process.env.NEXT_PUBLIC_FACEBOOK_PIXEL_ID && (
+        {pixelId && /^\d+$/.test(pixelId) && (
           <script
             dangerouslySetInnerHTML={{
-              __html: `!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${process.env.NEXT_PUBLIC_FACEBOOK_PIXEL_ID}');fbq('track','PageView');`,
+              __html: `!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${pixelId}');fbq('track','PageView');`,
             }}
           />
         )}

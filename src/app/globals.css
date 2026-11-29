@@ -492,33 +492,29 @@ body {
 }
 
 @media print {
-  @page { margin: 0; }
+  @page aura-order-slip { margin: 0; }
 
-  html,
-  body {
+  html:has(.slip-container),
+  body:has(.slip-container) {
     width: 100%;
     margin: 0 !important;
     padding: 0 !important;
     background: #fff !important;
   }
 
-  body * {
+  body:has(.slip-container) {
+    page: aura-order-slip;
+  }
+
+  body:has(.slip-container) * {
     visibility: hidden;
   }
 
-  .slip-container,
-  .slip-container * {
+  body:has(.slip-container) :is(.slip-container, .slip-container *) {
     visibility: visible;
   }
 
-  .sidebar,
-  .admin-mobile-bar,
-  .admin-mobile-menu,
-  nav,
-  header,
-  footer,
-  button,
-  .print\:hidden {
+  body:has(.slip-container) :is(.sidebar, .admin-mobile-bar, .admin-mobile-menu, nav, header, footer, button, .print\:hidden) {
     display: none !important;
   }
 

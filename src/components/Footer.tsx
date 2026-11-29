@@ -77,7 +77,7 @@ export default async function Footer({ lang }: { lang: Lang }) {
                   rel="noopener noreferrer"
                   aria-label={label}
                   title={label}
-                  className="grid place-items-center w-10 h-10 rounded-full bg-cream/10 text-cream ring-1 ring-cream/20 transition-[background-color,color,transform] duration-300 hover:bg-turmeric hover:text-cinnamon hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-turmeric"
+                  className="grid place-items-center w-10 h-10 rounded-full bg-cream/10 text-cream ring-1 ring-cream/20 transition-colors motion-safe:transition-[background-color,color,transform] duration-300 hover:bg-turmeric hover:text-cinnamon motion-safe:hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-turmeric"
                 >
                   <Icon aria-hidden="true" className="w-[18px] h-[18px]" />
                 </a>

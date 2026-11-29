@@ -25,12 +25,16 @@ export default function TrackOrderForm({ lang }: { lang: Lang }) {
     setError("");
     setResult(null);
     const data = new FormData(event.currentTarget);
-    const query = new URLSearchParams({
+    const query = {
       orderNumber: String(data.get("orderNumber") ?? "").trim(),
       phone: String(data.get("phone") ?? "").trim(),
-    });
+    };
     try {
-      const response = await fetch(`/api/track-order?${query.toString()}`);
+      const response = await fetch("/api/track-order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(query),
+      });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error);
       setResult(payload);

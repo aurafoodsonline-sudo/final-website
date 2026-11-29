@@ -35,7 +35,7 @@ export default async function WholesalePage({ params }: { params: Promise<{ lang
           const image = p.image || "/images/logo.jpg";
           const available = p.websiteStockStatus !== "out_of_stock" && !!p.wholesalePrice;
           return (
-            <div key={p.id} className="group rounded-2xl bg-white/70 border border-cinnamon/10 overflow-hidden transition-[transform,box-shadow] duration-500 hover:-translate-y-1.5 hover:shadow-[0_22px_45px_-22px_rgba(74,44,29,0.55)]">
+            <div key={p.id} className="group rounded-2xl bg-white/70 border border-cinnamon/10 overflow-hidden motion-safe:transition-[transform,box-shadow] motion-safe:duration-500 motion-safe:hover:-translate-y-1.5 hover:shadow-[0_22px_45px_-22px_rgba(74,44,29,0.55)]">
               <div className="relative aspect-square overflow-hidden bg-cream"><Image src={image} alt={name} fill sizes="(max-width: 768px) 50vw, 25vw" className="object-contain" /></div>
               <div className="p-4">
                 <h3 className="font-heritage text-base">{name}</h3>

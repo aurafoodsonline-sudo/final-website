@@ -1,17 +1,35 @@
 import { NextRequest, NextResponse } from "next/server";
-import { db } from "@/db";
-import { orders } from "@/db/schema";
-import { and, eq } from "drizzle-orm";
+import { findOrderByReferenceAndPhone } from "@/lib/orders";
 import { normalizeWhatsAppPhone } from "@/lib/whatsapp";
+import { readBoundedJson } from "@/lib/request-json";
+import { z } from "zod";
 
+const trackingInput = z.object({
+  orderNumber: z.string().trim().min(1).max(80),
+  phone: z.string().max(60).transform(normalizeWhatsAppPhone).refine((phone) => phone.length > 0),
+});
+const headers = { "Cache-Control": "private, no-store" };
+
+async function findOrder(raw: unknown) {
+  const input = trackingInput.safeParse(raw);
+  if (!input.success) return NextResponse.json({ error: "No matching order found." }, { status: 404, headers });
+
+  const { orderNumber, phone } = input.data;
+  const order = await findOrderByReferenceAndPhone(orderNumber, phone);
+  return order
+    ? NextResponse.json(order, { headers })
+    : NextResponse.json({ error: "No matching order found." }, { status: 404, headers });
+}
+
+export async function POST(req: NextRequest) {
+  return findOrder(await readBoundedJson(req, 2048));
+}
+
+// Compatibility for clients already serving the previous tracking form.
 export async function GET(req: NextRequest) {
-  const { searchParams } = new URL(req.url);
-  const orderNumber = searchParams.get("orderNumber") ?? "";
-  const phone = normalizeWhatsAppPhone(searchParams.get("phone") ?? "");
-  const [order] = await db.select().from(orders).where(and(eq(orders.orderNumber, orderNumber), eq(orders.customerPhone, phone)));
-  if (!order) return NextResponse.json({ error: "No matching order found." }, { status: 404 });
-  return NextResponse.json({
-    orderNumber: order.orderNumber, orderStatus: order.orderStatus, paymentStatus: order.paymentStatus,
-    whatsappConfirmationStatus: order.whatsappConfirmationStatus, total: order.total, createdAt: order.createdAt,
+  const { searchParams } = req.nextUrl;
+  return findOrder({
+    orderNumber: searchParams.get("orderNumber"),
+    phone: searchParams.get("phone"),
   });
 }

@@ -6,7 +6,7 @@ import { CartItem, cartKey, getCart, clearCart } from "@/lib/cart";
 import { deliveryChargeFor } from "@/lib/pricing";
 import { useDeliveryRates } from "@/lib/use-delivery-rates";
 import { useRouter } from "next/navigation";
-import { Lang, t } from "@/lib/constants";
+import { Lang } from "@/lib/constants";
 
 export default function CheckoutForm({ lang }: { lang: Lang }) {
   const d = useT(lang);
@@ -35,6 +35,7 @@ export default function CheckoutForm({ lang }: { lang: Lang }) {
     setError("");
     const fd = new FormData(e.currentTarget);
     const payload = {
+      lang,
       customerName: fd.get("customerName"),
       customerPhone: fd.get("customerPhone"),
       customerEmail: fd.get("customerEmail"),
@@ -48,7 +49,7 @@ export default function CheckoutForm({ lang }: { lang: Lang }) {
       const json = await res.json().catch(() => ({}));
       if (res.ok && json.orderNumber) {
         clearCart();
-        router.push(`/${lang}/order-confirmed?ref=${encodeURIComponent(json.orderNumber)}&phone=${encodeURIComponent(json.customerPhone ?? "")}&wa=${encodeURIComponent(json.whatsappStatus ?? "not_sent")}&total=${encodeURIComponent(json.total ?? "")}`);
+        router.push(`/${lang}/order-confirmed?ref=${encodeURIComponent(json.orderNumber)}`);
         return;
       }
       setError(json.error ?? (ur ? "کچھ غلط ہو گیا۔ دوبارہ کوشش کریں۔" : "Something went wrong. Please try again."));

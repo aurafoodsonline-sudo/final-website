@@ -1,4 +1,5 @@
 "use server";
+import { randomInt } from "node:crypto";
 import { db } from "@/db";
 import {
   categories, suppliers, rawMaterials, rawMaterialPurchases, processingRecords, finishedGoodsBatches,
@@ -100,6 +101,12 @@ export async function updateSupplier(formData: FormData) {
 // ---------------------------------------------------------------------------
 const RAW = "/admin/inventory/raw-materials";
 
+function convertMass(quantity: number, from: string, to: string) {
+  if (from === "g" && to === "kg") return quantity / 1000;
+  if (from === "kg" && to === "g") return quantity * 1000;
+  return quantity;
+}
+
 export async function createRawMaterial(formData: FormData) {
   await requireAdmin();
   const name = text(formData, "name");
@@ -118,7 +125,12 @@ export async function updateRawMaterial(formData: FormData) {
   if (!name) fail(RAW, "Raw material name is required.");
   const [duplicate] = await db.select().from(rawMaterials).where(and(sql`lower(${rawMaterials.name}) = ${name.toLowerCase()}`, ne(rawMaterials.id, id)));
   if (duplicate) fail(RAW, `Another material is already called "${name}".`);
-  await db.update(rawMaterials).set({ name, unit: text(formData, "unit") || "kg" }).where(eq(rawMaterials.id, id));
+  const unit = text(formData, "unit") || "kg";
+  await db.transaction(async (tx) => {
+    const [material] = await tx.select().from(rawMaterials).where(eq(rawMaterials.id, id)).for("update");
+    if (!material) fail(RAW, "Raw material not found.");
+    await tx.update(rawMaterials).set({ name, unit, stockQty: convertMass(material.stockQty, material.unit, unit) }).where(eq(rawMaterials.id, id));
+  });
   revalidatePath(RAW);
   done(RAW, "Raw material updated.");
 }
@@ -131,31 +143,32 @@ export async function createRawMaterialPurchase(formData: FormData) {
   const purchaseRate = num(formData, "purchaseRate") ?? 0;
   const paymentType = text(formData, "paymentType") || "cash";
   const purchaseDate = text(formData, "purchaseDate");
-  const [material] = await db.select().from(rawMaterials).where(eq(rawMaterials.id, rawMaterialId));
-
-  if (!material) fail(RAW, "Please choose a raw material (add one first if the list is empty).");
   if (!supplierId) fail(RAW, "Please choose a supplier (add one on the Suppliers page first).");
   if (!purchaseDate) fail(RAW, "Please enter the purchase date.");
   if (quantity <= 0) fail(RAW, "Quantity must be more than 0.");
-  const unit = text(formData, "unit") || material.unit;
   const totalCost = Math.round(quantity * purchaseRate * 100) / 100;
+  if (!Number.isFinite(totalCost)) fail(RAW, "The total cost is too large.");
   // Left blank: a cash purchase is treated as fully paid, a credit purchase as unpaid.
   const paidAmount = num(formData, "paidAmount") ?? (paymentType === "cash" ? totalCost : 0);
   if (purchaseRate < 0 || paidAmount < 0) fail(RAW, "Rate and paid amount cannot be negative.");
   if (paidAmount > totalCost) fail(RAW, `Paid amount (Rs. ${paidAmount}) cannot be more than the total cost (Rs. ${totalCost}).`);
   const remainingAmount = Math.round((totalCost - paidAmount) * 100) / 100;
 
-  await db.insert(rawMaterialPurchases).values({
-    supplierId, rawMaterialId, purchaseDate, quantity, unit, purchaseRate, totalCost,
-    paymentType, paidAmount, remainingAmount,
-    notes: text(formData, "notes"),
+  const { material, stockAdd } = await db.transaction(async (tx) => {
+    const [material] = await tx.select().from(rawMaterials).where(eq(rawMaterials.id, rawMaterialId)).for("update");
+    if (!material) fail(RAW, "Please choose a raw material (add one first if the list is empty).");
+    const [supplier] = await tx.select({ id: suppliers.id }).from(suppliers).where(eq(suppliers.id, supplierId));
+    if (!supplier) fail(RAW, "Please choose a supplier (add one on the Suppliers page first).");
+    const unit = text(formData, "unit") || material.unit;
+    const stockAdd = convertMass(quantity, unit, material.unit);
+    if (!Number.isFinite(material.stockQty + stockAdd)) fail(RAW, "The resulting stock quantity is too large.");
+    await tx.insert(rawMaterialPurchases).values({
+      supplierId, rawMaterialId, purchaseDate, quantity, unit, purchaseRate, totalCost,
+      paymentType, paidAmount, remainingAmount, notes: text(formData, "notes"),
+    });
+    await tx.update(rawMaterials).set({ stockQty: material.stockQty + stockAdd }).where(eq(rawMaterials.id, rawMaterialId));
+    return { material, stockAdd };
   });
-
-  // Add to stock in the material's own unit (e.g. 500 g bought for a "kg" material adds 0.5 kg).
-  let stockAdd = quantity;
-  if (unit === "g" && material.unit === "kg") stockAdd = quantity / 1000;
-  if (unit === "kg" && material.unit === "g") stockAdd = quantity * 1000;
-  await db.update(rawMaterials).set({ stockQty: sql`${rawMaterials.stockQty} + ${stockAdd}` }).where(eq(rawMaterials.id, rawMaterialId));
 
   revalidatePath(RAW);
   revalidatePath("/admin/suppliers");
@@ -319,14 +332,24 @@ export async function setWebsiteStock(formData: FormData) {
 // ---------------------------------------------------------------------------
 const BUNDLES = "/admin/bundles";
 
-function bundleItemsFromForm(formData: FormData, bundleId: number) {
+function bundleItemsFromForm(formData: FormData) {
   const productIds = formData.getAll("productId").map(Number);
   const quantities = formData.getAll("quantity").map((value) => Math.max(1, Math.round(Number(value)) || 1));
   const merged = new Map<number, number>();
   productIds.forEach((productId, index) => {
     if (productId > 0) merged.set(productId, (merged.get(productId) ?? 0) + (quantities[index] ?? 1));
   });
-  return [...merged].map(([productId, quantity]) => ({ bundleId, productId, quantity }));
+  return [...merged].map(([productId, quantity]) => ({ productId, quantity }));
+}
+
+function bundleDetails(formData: FormData, slug: string, nameEn: string, price: number, image: string) {
+  return {
+    slug, nameEn, nameUr: text(formData, "nameUr") || nameEn,
+    descriptionEn: text(formData, "descriptionEn"), descriptionUr: text(formData, "descriptionUr"),
+    price, oldPrice: num(formData, "oldPrice"), image,
+    websiteStockStatus: statusValue(text(formData, "websiteStockStatus")),
+    isHidden: checked(formData, "isHidden"),
+  };
 }
 
 export async function createBundle(formData: FormData) {
@@ -335,20 +358,19 @@ export async function createBundle(formData: FormData) {
   const price = num(formData, "price") ?? 0;
   if (!nameEn) fail(BUNDLES, "Bundle name is required.");
   if (price <= 0) fail(BUNDLES, "Bundle price must be more than 0.");
-  if (bundleItemsFromForm(formData, 0).length === 0) fail(BUNDLES, "Choose at least one product for the bundle.");
+  const items = bundleItemsFromForm(formData);
+  if (items.length === 0) fail(BUNDLES, "Choose at least one product for the bundle.");
   const slug = await slugify(text(formData, "slug") || nameEn);
   const [taken] = await db.select({ id: bundles.id }).from(bundles).where(eq(bundles.slug, slug));
   if (taken) fail(BUNDLES, `Another bundle already uses the web address "${slug}".`);
   const image = await imageFromForm(formData, "bundle", BUNDLES);
 
-  const [bundle] = await db.insert(bundles).values({
-    slug, nameEn, nameUr: text(formData, "nameUr") || nameEn,
-    descriptionEn: text(formData, "descriptionEn"), descriptionUr: text(formData, "descriptionUr"),
-    price, oldPrice: num(formData, "oldPrice"), image,
-    websiteStockStatus: statusValue(text(formData, "websiteStockStatus")),
-    isHidden: checked(formData, "isHidden"),
-  }).returning();
-  await db.insert(bundleItems).values(bundleItemsFromForm(formData, bundle.id));
+  await db.transaction(async (tx) => {
+    const [bundle] = await tx.insert(bundles).values(bundleDetails(formData, slug, nameEn, price, image))
+      .onConflictDoNothing({ target: bundles.slug }).returning({ id: bundles.id });
+    if (!bundle) fail(BUNDLES, `Another bundle already uses the web address "${slug}".`);
+    await tx.insert(bundleItems).values(items.map((item) => ({ ...item, bundleId: bundle.id })));
+  });
   revalidatePath(BUNDLES);
   refreshSite();
   done(BUNDLES, `Bundle "${nameEn}" created.`);
@@ -361,22 +383,20 @@ export async function updateBundle(formData: FormData) {
   const price = num(formData, "price") ?? 0;
   if (!nameEn) fail(BUNDLES, "Bundle name is required.");
   if (price <= 0) fail(BUNDLES, "Bundle price must be more than 0.");
-  const items = bundleItemsFromForm(formData, id);
+  const items = bundleItemsFromForm(formData);
   if (items.length === 0) fail(BUNDLES, "A bundle needs at least one product.");
   const slug = await slugify(text(formData, "slug") || nameEn);
   const [taken] = await db.select({ id: bundles.id }).from(bundles).where(and(eq(bundles.slug, slug), ne(bundles.id, id)));
   if (taken) fail(BUNDLES, `Another bundle already uses the web address "${slug}".`);
   const image = await imageFromForm(formData, `bundle-${id}`, BUNDLES);
 
-  await db.update(bundles).set({
-    slug, nameEn, nameUr: text(formData, "nameUr") || nameEn,
-    descriptionEn: text(formData, "descriptionEn"), descriptionUr: text(formData, "descriptionUr"),
-    price, oldPrice: num(formData, "oldPrice"), image,
-    websiteStockStatus: statusValue(text(formData, "websiteStockStatus")),
-    isHidden: checked(formData, "isHidden"),
-  }).where(eq(bundles.id, id));
-  await db.delete(bundleItems).where(eq(bundleItems.bundleId, id));
-  await db.insert(bundleItems).values(items);
+  await db.transaction(async (tx) => {
+    const [bundle] = await tx.update(bundles).set(bundleDetails(formData, slug, nameEn, price, image))
+      .where(eq(bundles.id, id)).returning({ id: bundles.id });
+    if (!bundle) fail(BUNDLES, "Bundle not found.");
+    await tx.delete(bundleItems).where(eq(bundleItems.bundleId, id));
+    await tx.insert(bundleItems).values(items.map((item) => ({ ...item, bundleId: id })));
+  });
   revalidatePath(BUNDLES);
   refreshSite();
   done(BUNDLES, `Bundle "${nameEn}" saved.`);
@@ -385,8 +405,11 @@ export async function updateBundle(formData: FormData) {
 export async function deleteBundle(formData: FormData) {
   await requireAdmin();
   const id = Number(formData.get("id"));
-  await db.delete(bundleItems).where(eq(bundleItems.bundleId, id));
-  await db.delete(bundles).where(eq(bundles.id, id));
+  await db.transaction(async (tx) => {
+    await tx.select({ id: bundles.id }).from(bundles).where(eq(bundles.id, id)).for("update");
+    await tx.delete(bundleItems).where(eq(bundleItems.bundleId, id));
+    await tx.delete(bundles).where(eq(bundles.id, id));
+  });
   revalidatePath(BUNDLES);
   refreshSite();
   done(BUNDLES, "Bundle deleted. Past orders that included it are not affected.");
@@ -405,40 +428,42 @@ export async function createProcessingRecord(formData: FormData) {
   const actualOutput = num(formData, "actualOutput") ?? 0;
   const processingDate = text(formData, "processingDate");
   const productNameLabel = text(formData, "productNameLabel");
-  const [material] = await db.select().from(rawMaterials).where(eq(rawMaterials.id, rawMaterialId));
-
-  if (!material) fail(PROC, "Please choose a raw material.");
   if (!processingDate) fail(PROC, "Please enter the processing date.");
   if (!productNameLabel) fail(PROC, "Please enter the output product label.");
   if (qtySent <= 0) fail(PROC, "Quantity sent must be more than 0.");
-  if (qtySent > material.stockQty) fail(PROC, `Only ${material.stockQty} ${material.unit} of ${material.name} is in stock. Log a purchase first or reduce the quantity.`);
   if (actualOutput <= 0) fail(PROC, "Actual output must be more than 0.");
   if (actualOutput > qtySent) fail(PROC, "Actual output cannot be more than the quantity sent for grinding.");
 
   const wastageQty = Math.round((qtySent - actualOutput) * 1000) / 1000;
-  const wastagePercent = qtySent > 0 ? (wastageQty / qtySent) * 100 : 0;
-  let batchNumber = "";
-  for (let i = 0; i < 20 && !batchNumber; i++) {
-    const candidate = `PB-${Math.floor(100000 + Math.random() * 900000)}`;
-    const [clash] = await db.select({ id: processingRecords.id }).from(processingRecords).where(eq(processingRecords.batchNumber, candidate));
-    if (!clash) batchNumber = candidate;
-  }
-  if (!batchNumber) batchNumber = `PB-${Date.now()}`;
+  const wastagePercent = (wastageQty / qtySent) * 100;
   const processingCost = num(formData, "processingCost") ?? 0;
 
-  const [record] = await db.insert(processingRecords).values({
-    rawMaterialId, supplierId: Number(formData.get("supplierId")) || null,
-    processingDate, qtySent, processingCost, processor: text(formData, "processor"),
-    expectedOutput: num(formData, "expectedOutput"),
-    actualOutput, wastageQty, wastagePercent, batchNumber,
-    notes: text(formData, "notes"),
-  }).returning();
+  const batchNumber = await db.transaction(async (tx) => {
+    const [material] = await tx.select().from(rawMaterials).where(eq(rawMaterials.id, rawMaterialId)).for("update");
+    if (!material) fail(PROC, "Please choose a raw material.");
+    const qtyInStockUnit = convertMass(qtySent, "kg", material.unit);
+    if (qtyInStockUnit > material.stockQty) {
+      fail(PROC, `Only ${material.stockQty} ${material.unit} of ${material.name} is in stock. Log a purchase first or reduce the quantity.`);
+    }
 
-  await db.update(rawMaterials).set({ stockQty: sql`${rawMaterials.stockQty} - ${qtySent}` }).where(eq(rawMaterials.id, rawMaterialId));
-
-  await db.insert(finishedGoodsBatches).values({
-    batchNumber, processingRecordId: record.id, productNameLabel,
-    finalPowderQty: actualOutput, remainingQty: actualOutput, processingCost, createdAt: new Date().toISOString(),
+    for (let attempt = 0; attempt < 20; attempt++) {
+      const batchNumber = `PB-${randomInt(100000, 1000000)}`;
+      const [record] = await tx.insert(processingRecords).values({
+        rawMaterialId, supplierId: Number(formData.get("supplierId")) || null,
+        processingDate, qtySent, processingCost, processor: text(formData, "processor"),
+        expectedOutput: num(formData, "expectedOutput"),
+        actualOutput, wastageQty, wastagePercent, batchNumber,
+        notes: text(formData, "notes"),
+      }).onConflictDoNothing({ target: processingRecords.batchNumber }).returning({ id: processingRecords.id });
+      if (!record) continue;
+      await tx.update(rawMaterials).set({ stockQty: material.stockQty - qtyInStockUnit }).where(eq(rawMaterials.id, rawMaterialId));
+      await tx.insert(finishedGoodsBatches).values({
+        batchNumber, processingRecordId: record.id, productNameLabel,
+        finalPowderQty: actualOutput, remainingQty: actualOutput, processingCost, createdAt: new Date().toISOString(),
+      });
+      return batchNumber;
+    }
+    fail(PROC, "Could not reserve a batch number. Please try again.");
   });
 
   revalidatePath(PROC);
@@ -454,25 +479,29 @@ export async function createPackagingRecord(formData: FormData) {
   const packSizeGrams = Number(formData.get("packSizeGrams"));
   const packetsProduced = Math.round(num(formData, "packetsProduced") ?? 0);
   const packagingDate = text(formData, "packagingDate");
-  const [batch] = await db.select().from(finishedGoodsBatches).where(eq(finishedGoodsBatches.id, finishedGoodsBatchId));
-  const [product] = await db.select().from(products).where(eq(products.id, productId));
-
-  if (!batch) fail(PACK, "Please choose a finished-goods batch (create a processing record first).");
-  if (!product) fail(PACK, "Please choose a product.");
   if (!packagingDate) fail(PACK, "Please enter the packaging date.");
-  if (!packSizeGrams || packSizeGrams <= 0) fail(PACK, "Please choose a pack size.");
-  if (packetsProduced <= 0) fail(PACK, "Packets produced must be at least 1.");
+  if (!Number.isInteger(packSizeGrams) || packSizeGrams <= 0 || packSizeGrams > 2_147_483_647) fail(PACK, "Please choose a pack size.");
+  if (packetsProduced <= 0 || packetsProduced > 2_147_483_647) fail(PACK, "Enter a valid number of packets.");
   const powderUsedQty = (packSizeGrams * packetsProduced) / 1000; // kg
-  if (powderUsedQty > batch.remainingQty + 1e-9) {
-    fail(PACK, `That needs ${powderUsedQty} kg of powder but batch ${batch.batchNumber} only has ${batch.remainingQty.toFixed(2)} kg left.`);
-  }
 
-  await db.insert(packagingRecords).values({ finishedGoodsBatchId, productId, packagingDate, packSizeGrams, packetsProduced, powderUsedQty });
+  const product = await db.transaction(async (tx) => {
+    const [batch] = await tx.select().from(finishedGoodsBatches).where(eq(finishedGoodsBatches.id, finishedGoodsBatchId)).for("update");
+    if (!batch) fail(PACK, "Please choose a finished-goods batch (create a processing record first).");
+    if (powderUsedQty > batch.remainingQty + 1e-9) {
+      fail(PACK, `That needs ${powderUsedQty} kg of powder but batch ${batch.batchNumber} only has ${batch.remainingQty.toFixed(2)} kg left.`);
+    }
+    const [product] = await tx.select({ nameEn: products.nameEn, internalStockQty: products.internalStockQty })
+      .from(products).where(eq(products.id, productId)).for("update");
+    if (!product) fail(PACK, "Please choose a product.");
+    const internalStockQty = (product.internalStockQty ?? 0) + packetsProduced;
+    if (internalStockQty > 2_147_483_647) fail(PACK, "The resulting stock quantity is too large.");
 
-  // Deduct from the batch and add to the product's INTERNAL stock only — the website stock
-  // status customers see is never changed here.
-  await db.update(finishedGoodsBatches).set({ remainingQty: sql`${finishedGoodsBatches.remainingQty} - ${powderUsedQty}` }).where(eq(finishedGoodsBatches.id, finishedGoodsBatchId));
-  await db.update(products).set({ internalStockQty: sql`${products.internalStockQty} + ${packetsProduced}` }).where(eq(products.id, productId));
+    await tx.insert(packagingRecords).values({ finishedGoodsBatchId, productId, packagingDate, packSizeGrams, packetsProduced, powderUsedQty });
+    await tx.update(finishedGoodsBatches).set({ remainingQty: Math.max(0, batch.remainingQty - powderUsedQty) })
+      .where(eq(finishedGoodsBatches.id, finishedGoodsBatchId));
+    await tx.update(products).set({ internalStockQty }).where(eq(products.id, productId));
+    return product;
+  });
 
   revalidatePath(PACK);
   revalidatePath("/admin/inventory/finished-goods");

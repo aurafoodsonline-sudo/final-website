@@ -1,33 +1,44 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
-import { orders, orderItems, products, bundles } from "@/db/schema";
-import { genOrderNumber, getDeliveryRates } from "@/lib/data";
+import { orders, products, bundles } from "@/db/schema";
+import { getDeliveryRates } from "@/lib/data";
+import { createOrder } from "@/lib/orders";
+import { setOrderConfirmation } from "@/lib/order-confirmation";
+import { readBoundedJson } from "@/lib/request-json";
 import { normalizeWhatsAppPhone, sendWhatsAppAdminAlert, sendWhatsAppOrderConfirmation } from "@/lib/whatsapp";
 import { parseGrammageOptions } from "@/lib/grammage";
 import { deliveryChargeFor, WHOLESALE_VARIANT } from "@/lib/pricing";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
+import { z } from "zod";
 
-type IncomingItem = { productId?: unknown; qty?: unknown; variant?: unknown; type?: unknown };
 type PricedItem = { productId: number | null; bundleId: number | null; name: string; price: number; qty: number };
 
-export async function POST(req: NextRequest) {
-  let body: any;
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid request." }, { status: 400 });
-  }
-  const customerName = String(body.customerName ?? "").trim();
-  const customerAddress = String(body.customerAddress ?? "").trim();
-  const city = String(body.city ?? "").trim();
-  const customerEmail = String(body.customerEmail ?? "").trim().toLowerCase() || null;
-  const paymentMethod = String(body.paymentMethod ?? "cod");
-  const normalizedPhone = normalizeWhatsAppPhone(String(body.customerPhone ?? ""));
-  const items: IncomingItem[] = Array.isArray(body.items) ? body.items : [];
+const checkoutInput = z.object({
+  customerName: z.string().trim().min(1).max(160),
+  customerAddress: z.string().trim().min(1).max(600),
+  city: z.string().trim().min(1).max(160),
+  customerEmail: z.string().trim().max(254).toLowerCase().nullish(),
+  customerPhone: z.string().max(60),
+  paymentMethod: z.string().max(20).default("cod"),
+  lang: z.enum(["en", "ur"]).default("en"),
+  items: z.array(z.object({
+    productId: z.number().int().positive().max(2_147_483_647),
+    qty: z.number().int().min(1).max(99),
+    type: z.enum(["product", "bundle"]).default("product"),
+    variant: z.string().max(180).optional(),
+  })).min(1).max(250),
+});
 
-  if (!customerName || !customerAddress || !city || items.length === 0) {
+export async function POST(req: NextRequest) {
+  const input = checkoutInput.safeParse(await readBoundedJson(req, 96 * 1024));
+  if (!input.success) {
+    if (input.error.issues.some(({ path }) => path[0] === "items" && path.length > 1)) {
+      return NextResponse.json({ error: "Your cart has an invalid item. Please refresh the cart and try again." }, { status: 400 });
+    }
     return NextResponse.json({ error: "Please fill in all required fields." }, { status: 400 });
   }
+  const { customerName, customerAddress, city, customerEmail, customerPhone, paymentMethod, lang, items } = input.data;
+  const normalizedPhone = normalizeWhatsAppPhone(customerPhone);
   if (normalizedPhone.length < 10 || normalizedPhone.length > 15) {
     return NextResponse.json({ error: "Please enter a valid phone number, e.g. 0300 1234567." }, { status: 400 });
   }
@@ -36,27 +47,29 @@ export async function POST(req: NextRequest) {
   }
 
   // Prices always come from the database — never from the browser.
+  const productIds = [...new Set(items.filter((item) => item.type === "product").map((item) => item.productId))];
+  const bundleIds = [...new Set(items.filter((item) => item.type === "bundle").map((item) => item.productId))];
+  const [productRows, bundleRows, rates] = await Promise.all([
+    productIds.length ? db.select().from(products).where(inArray(products.id, productIds)) : [],
+    bundleIds.length ? db.select().from(bundles).where(inArray(bundles.id, bundleIds)) : [],
+    getDeliveryRates(),
+  ]);
+  const catalogProducts = new Map(productRows.map((product) => [product.id, product]));
+  const catalogBundles = new Map(bundleRows.map((bundle) => [bundle.id, bundle]));
   const priced: PricedItem[] = [];
-  for (const item of items) {
-    const id = Number(item.productId);
-    const qty = Math.round(Number(item.qty));
-    if (!Number.isInteger(id) || id <= 0 || !Number.isFinite(qty) || qty < 1 || qty > 99) {
-      return NextResponse.json({ error: "Your cart has an invalid item. Please refresh the cart and try again." }, { status: 400 });
-    }
-
-    if (item.type === "bundle") {
-      const [b] = await db.select().from(bundles).where(eq(bundles.id, id));
+  for (const { productId: id, qty, type, variant } of items) {
+    if (type === "bundle") {
+      const b = catalogBundles.get(id);
       if (!b || b.isHidden) return NextResponse.json({ error: "A bundle in your cart is no longer available. Please remove it and try again." }, { status: 400 });
       if (b.websiteStockStatus === "out_of_stock") return NextResponse.json({ error: `${b.nameEn} is currently out of stock.` }, { status: 400 });
       priced.push({ productId: null, bundleId: b.id, name: b.nameEn, price: b.price, qty });
       continue;
     }
 
-    const [p] = await db.select().from(products).where(eq(products.id, id));
+    const p = catalogProducts.get(id);
     if (!p || p.isHidden) return NextResponse.json({ error: "A product in your cart is no longer available. Please remove it and try again." }, { status: 400 });
     if (p.websiteStockStatus === "out_of_stock") return NextResponse.json({ error: `${p.nameEn} is currently out of stock.` }, { status: 400 });
 
-    const variant = typeof item.variant === "string" ? item.variant : "";
     if (variant === WHOLESALE_VARIANT) {
       if (!p.wholesaleEligible || !p.wholesalePrice) return NextResponse.json({ error: `${p.nameEn} is not available for wholesale.` }, { status: 400 });
       priced.push({ productId: p.id, bundleId: null, name: `${p.nameEn} (${WHOLESALE_VARIANT})`, price: p.wholesalePrice, qty });
@@ -68,40 +81,47 @@ export async function POST(req: NextRequest) {
   }
 
   const subtotal = priced.reduce((s, i) => s + i.price * i.qty, 0);
-  const deliveryCharges = deliveryChargeFor(subtotal, await getDeliveryRates());
+  const deliveryCharges = deliveryChargeFor(subtotal, rates);
   const total = subtotal + deliveryCharges;
-  const orderNumber = await genOrderNumber();
   const createdAt = new Date().toISOString();
 
-  const [order] = await db.insert(orders).values({
-    orderNumber, source: "website", customerName, customerPhone: normalizedPhone, customerEmail, customerAddress, city,
+  const order = await createOrder({
+    source: "website", customerName, customerPhone: normalizedPhone, customerEmail: customerEmail || null, customerAddress, city,
     subtotal, deliveryCharges, total, paymentMethod,
     paymentStatus: "pending", orderStatus: "pending",
     whatsappConfirmationStatus: "not_sent", createdAt,
-  }).returning();
-
-  for (const i of priced) {
-    await db.insert(orderItems).values({
-      orderId: order.id, productId: i.productId, bundleId: i.bundleId, productNameSnapshot: i.name, quantity: i.qty, unitPrice: i.price,
-    });
-  }
+  }, priced.map((item) => ({
+    productId: item.productId, bundleId: item.bundleId, productNameSnapshot: item.name, quantity: item.qty, unitPrice: item.price,
+  })));
+  const { orderNumber } = order;
 
   const itemsText = priced.map((i) => `${i.name} x${i.qty}`).join("\n");
-  const wa = await sendWhatsAppOrderConfirmation({
-    orderNumber, customerName, customerPhone: normalizedPhone, itemsText, subtotal, deliveryCharges, total, paymentMethod, customerAddress, createdAt,
-  });
-  await db.update(orders).set({
-    whatsappConfirmationStatus: wa.status,
-    whatsappSentAt: wa.status === "sent" ? createdAt : null,
-    notes: wa.status === "sent" ? order.notes : `WhatsApp: ${"reason" in wa && wa.reason ? wa.reason : "stub" in wa ? "not configured yet (no WhatsApp credentials)" : "automation is turned off"}`,
-  }).where(eq(orders.id, order.id));
-  const adminAlert = await sendWhatsAppAdminAlert({ orderNumber, customerName, customerPhone: normalizedPhone, total, itemsText });
+  const [customerNotification, adminAlert] = await Promise.allSettled([
+    sendWhatsAppOrderConfirmation({ orderNumber, customerName, customerPhone: normalizedPhone }),
+    sendWhatsAppAdminAlert({ orderNumber, customerName, customerPhone: normalizedPhone, total, itemsText }),
+  ]);
+  const wa = customerNotification.status === "fulfilled" ? customerNotification.value : { status: "no_response", reason: "notification_error" };
+  try {
+    await db.update(orders).set({
+      whatsappConfirmationStatus: wa.status,
+      whatsappSentAt: wa.status === "sent" ? createdAt : null,
+      notes: wa.status === "sent" ? undefined : `WhatsApp: ${"reason" in wa && wa.reason ? wa.reason : "automation is turned off"}`,
+    }).where(eq(orders.id, order.id));
+  } catch {
+    console.error("[checkout] Could not save the WhatsApp delivery status for order", orderNumber);
+  }
 
-  return NextResponse.json({
+  const response = NextResponse.json({
     orderNumber,
     customerPhone: normalizedPhone,
     total,
     whatsappStatus: wa.status,
-    adminWhatsAppStatus: adminAlert.status,
-  });
+    adminWhatsAppStatus: adminAlert.status === "fulfilled" ? adminAlert.value.status : "no_response",
+  }, { headers: { "Cache-Control": "no-store" } });
+  try {
+    await setOrderConfirmation(response, lang, { ref: orderNumber, phone: normalizedPhone, wa: wa.status, total });
+  } catch {
+    console.error("[checkout] Could not create a confirmation receipt for order", orderNumber);
+  }
+  return response;
 }
