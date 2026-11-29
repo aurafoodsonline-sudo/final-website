@@ -179,13 +179,18 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
 
       <section id="home-finish" data-no-depth className="px-4 py-14 md:px-6 md:py-20">
         <div className="mx-auto grid max-w-6xl overflow-hidden rounded-xl storefront-showcase text-cream md:grid-cols-2">
-          <Link href={finalHref} className="relative aspect-[3/2] overflow-hidden md:aspect-auto md:min-h-96">
+          <Link
+            href={finalHref}
+            aria-label={finalName || shopLabel}
+            className="flex aspect-[3/2] items-center justify-center p-6 md:aspect-auto md:min-h-96"
+          >
             <Image
-              src={finalProduct?.image || "/images/home-banner.jpg"}
-              alt={finalProduct ? (ur ? finalProduct.imageAltUr : finalProduct.imageAltEn) || finalName : site.siteName}
-              fill
-              sizes="(max-width: 767px) 100vw, (max-width: 1152px) 50vw, 576px"
-              className="object-cover"
+              src="/images/logo.jpg"
+              alt={site.siteName}
+              width={512}
+              height={512}
+              sizes="(max-width: 767px) 48vw, 288px"
+              className="h-auto w-[48vw] max-w-72 rounded-full"
             />
           </Link>
           <div className="flex flex-col items-start justify-center px-6 py-9 md:p-12">
