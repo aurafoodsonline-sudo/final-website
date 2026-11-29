@@ -7,6 +7,7 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import type { Lang } from "@/lib/constants";
 import { getCart } from "@/lib/cart";
+import StorefrontPointer from "@/components/motion/StorefrontPointer";
 
 export default function Header({ lang }: { lang: Lang }) {
   const [cartCount, setCartCount] = useState(0);
@@ -64,6 +65,8 @@ export default function Header({ lang }: { lang: Lang }) {
         ))}
         <Link href={`/${lang}/track-order`} className="sm:hidden hover:text-chili">{d.nav_track}</Link>
       </nav>
+      <span data-storefront-scroll-accent aria-hidden="true" />
+      <StorefrontPointer />
     </header>
   );
 }
