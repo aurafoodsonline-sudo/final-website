@@ -1,5 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  skipTrailingSlashRedirect: true,
   eslint: { ignoreDuringBuilds: true },
   // Database drivers run on the server only.
   serverExternalPackages: ["pg", "better-sqlite3"],

@@ -30,7 +30,7 @@ export default function HeroMotion({ image, children, className = "" }: { image:
       }
 
       // Intro: image settles in on load.
-      gsap.from("[data-hero-img]", { autoAlpha: 0, duration: 1.4, ease: "power2.out" });
+      gsap.from("[data-hero-img]", { opacity: 0.85, duration: 0.8, ease: "power2.out" });
     },
     { scope: root },
   );

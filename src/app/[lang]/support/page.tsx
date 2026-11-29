@@ -1,3 +1,4 @@
+import StorefrontBreadcrumbs from "@/components/StorefrontBreadcrumbs";
 import { pageMetadata } from "@/lib/seo";
 import { getT } from "@/lib/site";
 import { Lang, t } from "@/lib/constants";
@@ -16,6 +17,7 @@ export default async function SupportPage({ params, searchParams }: { params: Pr
   const d = await getT(lang);
   return (
     <main className="max-w-lg mx-auto px-4 py-14">
+      <StorefrontBreadcrumbs lang={lang} trail={[{ name: d.support_title, path: "/support" }]} />
       <h1 className="font-heritage text-3xl mb-2 text-center">{d.support_title}</h1>
       <p className="opacity-70 text-center mb-8">{d.support_sub}</p>
       <form action="/api/support" method="post" className="grid gap-3 bg-white/70 rounded-2xl p-6">

@@ -1,3 +1,4 @@
+import StorefrontBreadcrumbs from "@/components/StorefrontBreadcrumbs";
 import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { deliveryRuleText } from "@/lib/pricing";
@@ -24,6 +25,7 @@ export default async function ShopPage({ params }: { params: Promise<{ lang: str
   const ur = lang === "ur";
   return (
     <main className="max-w-6xl mx-auto px-4 py-12">
+      <StorefrontBreadcrumbs lang={lang} trail={[{ name: d.nav_shop, path: "/shop" }]} />
       <AnimatedTitle tag="h1" text={d.nav_shop} lang={lang} align="start" className="font-heritage text-4xl md:text-5xl mb-8" />
       <p className="mb-7 max-w-2xl text-cinnamon/80">
         {ur

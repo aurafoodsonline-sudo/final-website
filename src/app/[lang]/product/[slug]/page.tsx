@@ -1,4 +1,5 @@
-import { breadcrumbs, pageMetadata, pageUrl, structuredData, webUrl } from "@/lib/seo";
+import StorefrontBreadcrumbs from "@/components/StorefrontBreadcrumbs";
+import { pageMetadata, pageUrl, structuredData, webUrl } from "@/lib/seo";
 import { getT } from "@/lib/site";
 import Image from "next/image";
 import type { Metadata } from "next";
@@ -60,7 +61,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
   return (
     <main className="max-w-5xl mx-auto px-4 py-12">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData(jsonLd) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData(breadcrumbs(lang, { name: d.nav_shop, path: "/shop" }, { name, path })) }} />
+      <StorefrontBreadcrumbs lang={lang} trail={[{ name: d.nav_shop, path: "/shop" }, { name, path }]} />
       <div className="grid md:grid-cols-2 gap-10">
         <div data-reveal="clip" className="relative aspect-square rounded-2xl overflow-hidden bg-white shadow-[0_30px_60px_-35px_rgba(74,44,29,0.6)]">
           <Image src={image} alt={alt} fill priority sizes="(max-width: 768px) 100vw, 50vw" className="object-cover" />

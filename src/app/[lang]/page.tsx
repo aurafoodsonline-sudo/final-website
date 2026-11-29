@@ -1,7 +1,6 @@
 import { pageMetadata, structuredData } from "@/lib/seo";
 import { getT, getSiteInfo, getContent } from "@/lib/site";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { Lang, SITE_NAME, SITE_URL } from "@/lib/constants";
 import { getAllProducts, getAllBundles } from "@/lib/data";
@@ -56,15 +55,21 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         <HeroMotion
           className="relative mx-auto w-full max-w-6xl aspect-[1122/1402] overflow-hidden rounded-[2rem]"
           image={
-            <Image
-              src="/images/home-banner.jpg"
-              alt="Aura Foods organic spices"
-              width={922}
-              height={1152}
-              priority
-              sizes="(max-width: 1152px) 100vw, 1152px"
-              className="hero-banner-fade absolute inset-0 h-full w-full object-contain"
-            />
+            <picture>
+              <source
+                type="image/webp"
+                srcSet="/images/home-banner-480.webp 480w, /images/home-banner-828.webp 828w, /images/home-banner-922.webp 922w"
+                sizes="(max-width: 1152px) 100vw, 1152px"
+              />
+              <img
+                src="/images/home-banner.jpg"
+                alt={ur ? "آورا فوڈز کے مصالحے" : "Aura Foods spices"}
+                width={922}
+                height={1152}
+                fetchPriority="high"
+                className="hero-banner-fade absolute inset-0 h-full w-full object-contain"
+              />
+            </picture>
           }
         >
           <div className="absolute inset-x-0 top-[7%] md:top-[16%] mx-auto max-w-xl md:max-w-2xl px-4 text-center text-cinnamon">

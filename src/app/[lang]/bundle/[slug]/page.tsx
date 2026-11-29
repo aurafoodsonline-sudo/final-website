@@ -1,4 +1,5 @@
-import { breadcrumbs, pageMetadata, pageUrl, structuredData, webUrl } from "@/lib/seo";
+import StorefrontBreadcrumbs from "@/components/StorefrontBreadcrumbs";
+import { pageMetadata, pageUrl, structuredData, webUrl } from "@/lib/seo";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -35,7 +36,7 @@ export default async function BundlePage({ params }: { params: Promise<{ lang: s
   return (
     <main className="max-w-5xl mx-auto px-4 py-12">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData(jsonLd) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData(breadcrumbs(lang, { name: lang === "ur" ? "خریداری" : "Shop", path: "/shop" }, {name, path})) }} />
+      <StorefrontBreadcrumbs lang={lang} trail={[{ name: lang === "ur" ? "خریداری" : "Shop", path: "/shop" }, { name, path }]} />
       <div className="grid md:grid-cols-2 gap-10">
         <div className="relative aspect-square rounded-2xl overflow-hidden bg-white"><Image src={bundle.image || "/images/logo.jpg"} alt={name} fill priority sizes="(max-width: 768px) 100vw, 50vw" className="object-cover" /></div>
         <div>

@@ -1,3 +1,4 @@
+import StorefrontBreadcrumbs from "@/components/StorefrontBreadcrumbs";
 import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import { Lang } from "@/lib/constants";
@@ -28,6 +29,7 @@ export default async function PolicyPage({ params }: { params: Promise<{ lang: s
   const body = raw.includes("{delivery_rule}") ? raw.replaceAll("{delivery_rule}", deliveryRuleText(lang, (await getSiteInfo()).delivery)) : raw;
   return (
     <main className="max-w-2xl mx-auto px-4 py-14">
+      <StorefrontBreadcrumbs lang={lang} trail={[{ name: title, path: "/policy/" + encodeURIComponent(slug) }]} />
       <h1 className="font-heritage text-3xl mb-4">{title}</h1>
       {body.split(/\n{2,}/).map((para, i) => (
         <p key={i} className="opacity-80 leading-relaxed mb-4 whitespace-pre-line">{para}</p>

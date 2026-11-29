@@ -1,3 +1,4 @@
+import StorefrontBreadcrumbs from "@/components/StorefrontBreadcrumbs";
 import { pageMetadata } from "@/lib/seo";
 import { getT, getSiteInfo } from "@/lib/site";
 import { Lang } from "@/lib/constants";
@@ -17,6 +18,7 @@ export default async function ContactPage({ params, searchParams }: { params: Pr
   const site = await getSiteInfo();
   return (
     <main className="max-w-5xl mx-auto px-4 py-14 grid md:grid-cols-2 gap-10">
+      <StorefrontBreadcrumbs lang={lang} trail={[{ name: d.nav_contact, path: "/contact" }]} />
       <div>
         <p data-reveal="fade" className="text-xs uppercase tracking-wide text-chili mb-2">{d.contact_title}</p>
         <h1 data-reveal="up" className="font-heritage text-3xl md:text-4xl mb-3">{d.contact_sub}</h1>

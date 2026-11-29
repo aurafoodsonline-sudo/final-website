@@ -1,3 +1,4 @@
+import StorefrontBreadcrumbs from "@/components/StorefrontBreadcrumbs";
 import { pageMetadata } from "@/lib/seo";
 import { getT, getContent, getSiteInfo } from "@/lib/site";
 import { getAllProducts } from "@/lib/data";
@@ -29,6 +30,7 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
   ] as const;
   return (
     <main className="max-w-5xl mx-auto px-4 py-14">
+      <StorefrontBreadcrumbs lang={lang} trail={[{ name: d.nav_about, path: "/about" }]} />
       <p data-reveal="fade" className="eyebrow mb-3">{d.about_title}</p>
       <AnimatedTitle tag="h1" text={d.about_sub} lang={lang} align="start" className={`font-heritage text-4xl md:text-5xl mb-4 ${lang === "ur" ? "leading-[1.9]" : ""}`} />
       <p data-reveal="up" data-reveal-delay="0.2" className="opacity-80 max-w-2xl mb-12">{d.about_lead}</p>

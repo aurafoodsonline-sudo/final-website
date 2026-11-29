@@ -14,7 +14,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entries: MetadataRoute.Sitemap = [];
   const add = (path: string, image?: string | null, override?: string | null) => {
     const canonical = webUrl(override);
-    const imageUrl = webUrl(image);
+    // Next 15 writes image URLs directly into sitemap XML.
+    const imageUrl = webUrl(image)?.replace(/&/g, "&amp;");
     for (const lang of ["en", "ur"] as const) {
       const url = pageUrl(lang, path);
       if (canonical && canonical !== url) continue;

@@ -1,3 +1,4 @@
+import StorefrontBreadcrumbs from "@/components/StorefrontBreadcrumbs";
 import { pageMetadata } from "@/lib/seo";
 import { getT, getSiteInfo } from "@/lib/site";
 import { Lang } from "@/lib/constants";
@@ -20,6 +21,7 @@ export default async function WholesalePage({ params }: { params: Promise<{ lang
   const products = (await getAllProducts()).filter((p) => p.wholesaleEligible);
   return (
     <main className="max-w-6xl mx-auto px-4 py-14">
+      <StorefrontBreadcrumbs lang={lang} trail={[{ name: d.nav_wholesale, path: "/wholesale" }]} />
       <p data-reveal="fade" className="text-xs uppercase tracking-wide text-chili mb-2 text-center">{d.wholesale_badge}</p>
       <h1 data-reveal="up" className="font-heritage text-3xl md:text-4xl mb-3 text-center">{d.wholesale_title}</h1>
       <div data-reveal="zoom" className="text-center mb-10">
