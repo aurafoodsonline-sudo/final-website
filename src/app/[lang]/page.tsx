@@ -56,10 +56,8 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
       <HomeProgress lang={lang} />
       <section id="home-intro" data-no-depth data-no-reveal className="storefront-hero mx-auto grid max-w-6xl items-center gap-5 border border-chili/15 px-4 py-5 md:grid-cols-2 md:gap-14 md:px-10 md:py-12">
         <div className="min-w-0">
-          <p className="eyebrow max-w-sm font-semibold">{d.hero_badge}</p>
           <h1 className="mt-2 break-words font-heritage text-[clamp(2.25rem,10vw,3rem)] font-bold leading-tight text-cinnamon md:text-7xl"><span dir="auto">{site.siteName}</span></h1>
           <p className="mt-2 max-w-lg font-heritage text-xl leading-snug md:mt-4 text-cinnamon md:text-3xl">{d.hero_title}</p>
-          <p className="mt-2 max-w-sm text-sm leading-relaxed md:mt-3 md:text-base text-cinnamon/80">{d.hero_sub}</p>
           <Link href={"/" + lang + "/shop"} className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-3 md:mt-6 md:w-auto rounded-lg bg-chili px-6 py-3 font-semibold text-white shadow-sm transition-colors hover:bg-cinnamon focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-chili">
             {shopLabel}<span aria-hidden="true">{ur ? "←" : "→"}</span>
           </Link>
