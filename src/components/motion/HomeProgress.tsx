@@ -37,7 +37,7 @@ export default function HomeProgress({ lang }: { lang: Lang }) {
       aria-valuemin={1}
       aria-valuemax={sections.length}
       aria-valuenow={step}
-      className="pointer-events-none fixed bottom-2 end-2 z-30 flex gap-1.5 rounded-full bg-cream/95 px-2.5 py-2 shadow-sm xl:bottom-auto xl:end-4 xl:top-1/2 xl:-translate-y-1/2 xl:flex-col xl:gap-2 xl:py-3 print:hidden"
+      className="pointer-events-none fixed bottom-[max(0.5rem,env(safe-area-inset-bottom))] start-2 z-30 flex gap-1.5 rounded-full bg-cream/95 px-2.5 py-2 shadow-sm xl:bottom-auto xl:start-auto xl:end-4 xl:top-1/2 xl:-translate-y-1/2 xl:flex-col xl:gap-2 xl:py-3 print:hidden"
     >
       {sections.map((id, index) => (
         <span key={id} aria-hidden="true" className={"h-2 w-2 rounded-full border border-cinnamon/50 " + (index < step ? "bg-cinnamon" : "bg-transparent")} />

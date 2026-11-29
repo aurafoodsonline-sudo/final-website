@@ -58,23 +58,23 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         name: SITE_NAME, alternateName: ["AuraFoods", "aurafoods.online"], url: SITE_URL + "/", inLanguage: ["en", "ur"], publisher: { "@id": SITE_URL + "/#organization" },
       }) }} />
       <HomeProgress lang={lang} />
-      <section id="home-intro" data-no-depth data-no-reveal className="mx-auto grid max-w-6xl items-center gap-8 px-4 pb-10 pt-8 md:grid-cols-2 md:gap-14 md:px-6 md:py-14">
+      <section id="home-intro" data-no-depth data-no-reveal className="mx-auto grid max-w-6xl items-center gap-5 px-4 pb-6 pt-5 md:grid-cols-2 md:gap-14 md:px-6 md:py-14">
         <div className="min-w-0">
           <p className="max-w-sm text-xs font-semibold text-cinnamon/70 md:text-sm">{d.hero_badge}</p>
-          <h1 className="mt-3 font-heritage text-5xl font-bold leading-tight text-cinnamon md:text-7xl"><span dir="auto">{site.siteName}</span></h1>
-          <p className="mt-4 max-w-lg font-heritage text-2xl leading-snug text-cinnamon md:text-3xl">{d.hero_title}</p>
-          <p className="mt-3 max-w-sm text-base leading-relaxed text-cinnamon/80">{d.hero_sub}</p>
-          <Link href={"/" + lang + "/shop"} className="mt-6 inline-flex min-h-12 items-center gap-3 rounded-full bg-chili px-6 py-3 font-semibold text-white shadow-sm transition-colors hover:bg-cinnamon focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-chili">
+          <h1 className="mt-2 break-words font-heritage text-[clamp(2.25rem,10vw,3rem)] font-bold leading-tight text-cinnamon md:text-7xl"><span dir="auto">{site.siteName}</span></h1>
+          <p className="mt-2 max-w-lg font-heritage text-xl leading-snug md:mt-4 text-cinnamon md:text-3xl">{d.hero_title}</p>
+          <p className="mt-2 max-w-sm text-sm leading-relaxed md:mt-3 md:text-base text-cinnamon/80">{d.hero_sub}</p>
+          <Link href={"/" + lang + "/shop"} className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-3 md:mt-6 md:w-auto rounded-full bg-chili px-6 py-3 font-semibold text-white shadow-sm transition-colors hover:bg-cinnamon focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-chili">
             {shopLabel}<span aria-hidden="true">{ur ? "←" : "→"}</span>
           </Link>
-          <nav aria-label={ur ? "آورا فوڈز کے بارے میں مزید" : "More about Aura Foods"} className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-            <Link className="underline underline-offset-4" href={"/" + lang + "/about"}>{d.hero_cta2}</Link>
-            <Link className="underline underline-offset-4" href={"/" + lang + "/faq"}>{d.nav_faq}</Link>
-            <Link className="underline underline-offset-4" href={"/" + lang + "/wholesale"}>{d.nav_wholesale}</Link>
+          <nav aria-label={ur ? "آورا فوڈز کے بارے میں مزید" : "More about Aura Foods"} className="mt-1 flex flex-wrap gap-x-4 text-sm md:mt-5 md:gap-x-5">
+            <Link className="inline-flex min-h-11 items-center underline underline-offset-4 md:min-h-0" href={"/" + lang + "/about"}>{d.hero_cta2}</Link>
+            <Link className="inline-flex min-h-11 items-center underline underline-offset-4 md:min-h-0" href={"/" + lang + "/faq"}>{d.nav_faq}</Link>
+            <Link className="inline-flex min-h-11 items-center underline underline-offset-4 md:min-h-0" href={"/" + lang + "/wholesale"}>{d.nav_wholesale}</Link>
           </nav>
         </div>
         <HeroMotion
-          className="relative aspect-[4/3] w-full overflow-hidden rounded-[1.75rem] bg-[#ead6af] md:aspect-[4/5]"
+          className="relative aspect-[2/1] w-full overflow-hidden rounded-2xl md:rounded-[1.75rem] bg-[#ead6af] md:aspect-[4/5]"
           image={
             <picture>
               <source
@@ -99,7 +99,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
       <SpiceMarquee names={spiceNames} lang={lang} />
 
       {newArrivals.length > 0 && (
-        <section className="max-w-6xl mx-auto px-4 pt-16 pb-10 md:pt-24">
+        <section className="max-w-6xl mx-auto px-4 pt-9 pb-7 md:pt-24 md:pb-10">
           <div className="text-center mb-10">
             <p data-reveal="fade" className="eyebrow justify-center mb-3">{ur ? "تازہ پیسے ہوئے" : "Fresh from the mill"}</p>
             <AnimatedTitle text={d.new_arrivals} lang={lang} className="font-heritage text-3xl md:text-5xl" />
@@ -109,7 +109,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
       )}
 
       {bestSellers.length > 0 && (
-        <section className="max-w-6xl mx-auto px-4 pt-10 pb-16 md:pb-24">
+        <section className="max-w-6xl mx-auto px-4 pt-7 pb-10 md:pt-10 md:pb-24">
           <div className="text-center mb-10">
             <p data-reveal="fade" className="eyebrow justify-center mb-3">{ur ? "سب سے زیادہ پسندیدہ" : "Kitchen favourites"}</p>
             <AnimatedTitle text={d.best_sellers} lang={lang} className="font-heritage text-3xl md:text-5xl" />
@@ -119,7 +119,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
       )}
 
       {bundles.length > 0 && (
-        <section className="max-w-6xl mx-auto px-4 pt-6 pb-16 md:pb-24">
+        <section className="max-w-6xl mx-auto px-4 pt-6 pb-10 md:pb-24">
           <div className="text-center mb-10">
             <p data-reveal="fade" className="eyebrow justify-center mb-3">{ur ? "ایک ساتھ، زیادہ بچت" : "Better together"}</p>
             <AnimatedTitle text={ur ? "خصوصی بنڈلز" : "Special Bundles"} lang={lang} className="font-heritage text-3xl md:text-5xl" />
@@ -136,7 +136,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
 
       </div>
 
-      <section id="home-promise" className="grain relative overflow-hidden bg-cardamom/10 py-16 md:py-24">
+      <section id="home-promise" className="grain relative overflow-hidden bg-cardamom/10 py-10 md:py-24">
         <div aria-hidden="true" data-speed="0.35" className="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full bg-turmeric/25 blur-3xl" />
         <div aria-hidden="true" data-speed="-0.3" className="pointer-events-none absolute -bottom-24 -right-16 h-80 w-80 rounded-full bg-chili/15 blur-3xl" />
         <div className="relative max-w-6xl mx-auto px-4">
@@ -163,7 +163,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         </div>
       </section>
 
-      <section id="home-reviews" className="bg-cinnamon/5 py-16 md:py-24">
+      <section id="home-reviews" className="bg-cinnamon/5 py-10 md:py-24">
         <div className="max-w-6xl mx-auto px-4">
           <div className="text-center mb-12">
             <p data-reveal="fade" className="eyebrow justify-center mb-3">{ur ? "آپ کی زبانی" : "In their words"}</p>
@@ -186,7 +186,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
 
       <section id="home-finish" data-no-depth className="px-4 py-14 md:px-6 md:py-20">
         <div className="mx-auto grid max-w-6xl overflow-hidden rounded-[1.75rem] bg-[#36231a] text-cream md:grid-cols-2">
-          <Link href={finalHref} className="relative min-h-64 overflow-hidden md:min-h-96">
+          <Link href={finalHref} className="relative aspect-[3/2] overflow-hidden md:aspect-auto md:min-h-96">
             <Image
               src={finalProduct?.image || "/images/home-banner.jpg"}
               alt={finalProduct ? (ur ? finalProduct.imageAltUr : finalProduct.imageAltEn) || finalName : site.siteName}
