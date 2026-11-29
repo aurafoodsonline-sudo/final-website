@@ -9,7 +9,6 @@ import { getAllProducts, getAllBundles } from "@/lib/data";
 import ProductCard from "@/components/ProductCard";
 import BundleCard from "@/components/BundleCard";
 import AnimatedTitle from "@/components/motion/AnimatedTitle";
-import SpiceMarquee from "@/components/motion/SpiceMarquee";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang: rawLang } = await params;
@@ -37,7 +36,6 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   const finalHref = finalProduct
     ? "/" + lang + "/product/" + encodeURIComponent(finalProduct.slug)
     : "/" + lang + "/shop";
-  const spiceNames = products.map((p) => (ur ? p.nameUr : p.nameEn)).filter(Boolean);
 
   const grid = (items: typeof products) => (
     <div data-reveal="stagger" className="flex flex-wrap justify-center gap-4 md:gap-5">
@@ -93,7 +91,6 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
       </section>
 
       <div id="home-selection">
-      <SpiceMarquee names={spiceNames} lang={lang} />
 
       {newArrivals.length > 0 && (
         <section className="max-w-6xl mx-auto px-4 pt-9 pb-7 md:pt-24 md:pb-10">

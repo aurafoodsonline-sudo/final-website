@@ -1,7 +1,5 @@
 import { structuredData } from "@/lib/seo";
 import type { Metadata } from "next";
-// Handwritten font for the spice ribbon, bundled with the site (no Google Fonts dependency).
-import "@fontsource/dancing-script/700.css";
 import "../globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
