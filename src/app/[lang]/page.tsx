@@ -62,7 +62,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           <p className="home-hero-caption">{d.hero_title}</p>
           <h1 id="home-hero-title" className="home-hero-title font-heritage"><span dir="auto">{site.siteName}</span></h1>
           <div className="home-hero-visual">
-            <picture className="home-scroll-photo relative block">
+            <picture className="relative block">
               <source
                 type="image/webp"
                 srcSet="/images/spice-cutout-480.webp 480w, /images/spice-cutout-900.webp 900w, /images/spice-cutout-1536.webp 1536w"
@@ -82,8 +82,8 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         </div>
         <div className="home-hero-footer">
           <nav aria-label={ur ? "آورا فوڈز کی خریداری" : "Shop and explore Aura Foods"} className="home-hero-dock">
-            <Link href={"/" + lang + "/shop"} className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-chili px-5 py-2 font-semibold text-white transition-colors hover:bg-cinnamon focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chili">
-              {shopLabel}<span aria-hidden="true" className="motion-safe:transition-transform motion-safe:group-hover:translate-x-1 motion-safe:rtl:group-hover:-translate-x-1">{ur ? "←" : "→"}</span>
+            <Link href={"/" + lang + "/shop"} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-chili px-5 py-2 font-semibold text-white hover:bg-cinnamon focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chili">
+              {shopLabel}<span aria-hidden="true">{ur ? "←" : "→"}</span>
             </Link>
             <Link className="home-hero-secondary" href={"/" + lang + "/about"}>{d.hero_cta2}</Link>
             <Link className="home-hero-secondary" href={"/" + lang + "/faq"}>{d.nav_faq}</Link>
