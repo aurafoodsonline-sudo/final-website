@@ -2,18 +2,16 @@ import { pageMetadata, structuredData } from "@/lib/seo";
 import { getT, getSiteInfo, getContent } from "@/lib/site";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Lang, SITE_NAME, SITE_URL } from "@/lib/constants";
+import Image from "next/image";
+import HomeProgress from "@/components/motion/HomeProgress";
+import { DICT, Lang, SITE_NAME, SITE_URL } from "@/lib/constants";
 import { getAllProducts, getAllBundles } from "@/lib/data";
 import ProductCard from "@/components/ProductCard";
 import BundleCard from "@/components/BundleCard";
 import AnimatedTitle from "@/components/motion/AnimatedTitle";
 import HeroMotion from "@/components/motion/HeroMotion";
 import SpiceMarquee from "@/components/motion/SpiceMarquee";
-import ShinyText from "@/components/reactbits/ShinyText";
-import BlurText from "@/components/reactbits/BlurText";
-import Magnet from "@/components/reactbits/Magnet";
 import SpotlightCard from "@/components/reactbits/SpotlightCard";
-import StarBorder from "@/components/reactbits/StarBorder";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang: rawLang } = await params;
@@ -33,6 +31,14 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   const bestSellers = products.filter((p) => p.bestSeller);
   const newArrivals = products.filter((p) => p.newArrival);
   const ur = lang === "ur";
+  const shopLabel = d.hero_cta === DICT[lang].hero_cta
+    ? (ur ? "مصالحے خریدیں" : "Shop spices")
+    : d.hero_cta;
+  const finalProduct = [...bestSellers, ...products].find((product) => product.websiteStockStatus !== "out_of_stock");
+  const finalName = finalProduct ? (ur ? finalProduct.nameUr || finalProduct.nameEn : finalProduct.nameEn) : "";
+  const finalHref = finalProduct
+    ? "/" + lang + "/product/" + encodeURIComponent(finalProduct.slug)
+    : "/" + lang + "/shop";
   const spiceNames = products.map((p) => (ur ? p.nameUr : p.nameEn)).filter(Boolean);
 
   const grid = (items: typeof products) => (
@@ -51,57 +57,45 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         "@context": "https://schema.org", "@type": "WebSite", "@id": SITE_URL + "/#website",
         name: SITE_NAME, alternateName: ["AuraFoods", "aurafoods.online"], url: SITE_URL + "/", inLanguage: ["en", "ur"], publisher: { "@id": SITE_URL + "/#organization" },
       }) }} />
-      <section data-no-depth className="relative overflow-hidden bg-[#FBF3E7]">
+      <HomeProgress lang={lang} />
+      <section id="home-intro" data-no-depth data-no-reveal className="mx-auto grid max-w-6xl items-center gap-8 px-4 pb-10 pt-8 md:grid-cols-2 md:gap-14 md:px-6 md:py-14">
+        <div className="min-w-0">
+          <p className="max-w-sm text-xs font-semibold text-cinnamon/70 md:text-sm">{d.hero_badge}</p>
+          <h1 className="mt-3 font-heritage text-5xl font-bold leading-tight text-cinnamon md:text-7xl"><span dir="auto">{site.siteName}</span></h1>
+          <p className="mt-4 max-w-lg font-heritage text-2xl leading-snug text-cinnamon md:text-3xl">{d.hero_title}</p>
+          <p className="mt-3 max-w-sm text-base leading-relaxed text-cinnamon/80">{d.hero_sub}</p>
+          <Link href={"/" + lang + "/shop"} className="mt-6 inline-flex min-h-12 items-center gap-3 rounded-full bg-chili px-6 py-3 font-semibold text-white shadow-sm transition-colors hover:bg-cinnamon focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-chili">
+            {shopLabel}<span aria-hidden="true">{ur ? "←" : "→"}</span>
+          </Link>
+          <nav aria-label={ur ? "آورا فوڈز کے بارے میں مزید" : "More about Aura Foods"} className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+            <Link className="underline underline-offset-4" href={"/" + lang + "/about"}>{d.hero_cta2}</Link>
+            <Link className="underline underline-offset-4" href={"/" + lang + "/faq"}>{d.nav_faq}</Link>
+            <Link className="underline underline-offset-4" href={"/" + lang + "/wholesale"}>{d.nav_wholesale}</Link>
+          </nav>
+        </div>
         <HeroMotion
-          className="relative mx-auto w-full max-w-6xl aspect-[1122/1402] overflow-hidden rounded-[2rem]"
+          className="relative aspect-[4/3] w-full overflow-hidden rounded-[1.75rem] bg-[#ead6af] md:aspect-[4/5]"
           image={
             <picture>
               <source
                 type="image/webp"
                 srcSet="/images/home-banner-480.webp 480w, /images/home-banner-828.webp 828w, /images/home-banner-922.webp 922w"
-                sizes="(max-width: 1152px) 100vw, 1152px"
+                sizes="(max-width: 767px) calc(100vw - 32px), (max-width: 1152px) 50vw, 530px"
               />
               <img
                 src="/images/home-banner.jpg"
-                alt={ur ? "آورا فوڈز کے مصالحے" : "Aura Foods spices"}
+                alt={ur ? "آورا فوڈز کے مصالحے" : "Bowls of spices beside a brass mortar and pestle"}
                 width={922}
                 height={1152}
                 fetchPriority="high"
-                className="hero-banner-fade absolute inset-0 h-full w-full object-contain"
+                className="absolute inset-0 h-full w-full object-cover object-[center_68%]"
               />
             </picture>
           }
-        >
-          <div className="absolute inset-x-0 top-[7%] md:top-[16%] mx-auto max-w-xl md:max-w-2xl px-4 text-center text-cinnamon">
-            <span className="inline-block text-xs md:text-sm uppercase tracking-wide bg-[#FBF3E7]/80 px-3 md:px-4 py-1 md:py-1.5 rounded-full mb-3 md:mb-5 shadow-sm backdrop-blur-sm">
-              <ShinyText text={d.hero_badge} color="#4A2C1D" shineColor="#E8A33D" speed={3.2} delay={1.2} spread={110} />
-            </span>
-            <AnimatedTitle
-              tag="h1"
-              text={d.hero_title}
-              lang={lang}
-              className={`font-heritage text-3xl md:text-7xl font-semibold md:font-normal drop-shadow-sm ${ur ? "leading-[1.9]" : "leading-tight"}`}
-            />
-            <div className="hidden md:block">
-              {ur ? (
-                <p data-reveal="fade" data-reveal-delay="0.6" className="mt-5 text-2xl opacity-90 drop-shadow-sm">{d.hero_sub}</p>
-              ) : (
-                <BlurText text={d.hero_sub} delay={70} animateBy="words" direction="bottom" className="mt-5 justify-center text-2xl opacity-90 drop-shadow-sm" />
-              )}
-            </div>
-            <div data-reveal="up" data-reveal-delay="0.5" className="mt-5 md:mt-7 flex justify-center gap-2 md:gap-3">
-              <Magnet padding={60} magnetStrength={4}>
-                <Link href={`/${lang}/shop`} className="inline-block bg-chili text-white px-4 md:px-6 py-2.5 md:py-3 rounded-full text-base md:text-lg font-medium shadow-md transition-shadow hover:shadow-[0_12px_30px_-10px_rgba(193,68,14,0.9)]">{d.hero_cta}</Link>
-              </Magnet>
-              <Magnet padding={60} magnetStrength={4}>
-                <Link href={`/${lang}/about`} className="inline-block border border-cinnamon bg-[#FBF3E7]/75 px-4 md:px-6 py-2.5 md:py-3 rounded-full text-base md:text-lg font-medium shadow-md backdrop-blur-sm transition-colors hover:bg-[#FBF3E7]">{d.hero_cta2}</Link>
-              </Magnet>
-            </div>
-          </div>
-          <p className="absolute inset-x-0 top-[82%] px-4 text-center text-base text-cinnamon opacity-90 drop-shadow-sm md:hidden">{d.hero_sub}</p>
-        </HeroMotion>
+        />
       </section>
 
+      <div id="home-selection">
       <SpiceMarquee names={spiceNames} lang={lang} />
 
       {newArrivals.length > 0 && (
@@ -140,7 +134,9 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         </section>
       )}
 
-      <section className="grain relative overflow-hidden bg-cardamom/10 py-16 md:py-24">
+      </div>
+
+      <section id="home-promise" className="grain relative overflow-hidden bg-cardamom/10 py-16 md:py-24">
         <div aria-hidden="true" data-speed="0.35" className="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full bg-turmeric/25 blur-3xl" />
         <div aria-hidden="true" data-speed="-0.3" className="pointer-events-none absolute -bottom-24 -right-16 h-80 w-80 rounded-full bg-chili/15 blur-3xl" />
         <div className="relative max-w-6xl mx-auto px-4">
@@ -167,7 +163,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         </div>
       </section>
 
-      <section className="bg-cinnamon/5 py-16 md:py-24">
+      <section id="home-reviews" className="bg-cinnamon/5 py-16 md:py-24">
         <div className="max-w-6xl mx-auto px-4">
           <div className="text-center mb-12">
             <p data-reveal="fade" className="eyebrow justify-center mb-3">{ur ? "آپ کی زبانی" : "In their words"}</p>
@@ -188,24 +184,28 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         </div>
       </section>
 
-      <section className="max-w-3xl mx-auto px-4 py-16 md:py-24 text-center">
-        <AnimatedTitle text={d.newsletter_title} lang={lang} className="font-heritage text-3xl md:text-4xl mb-6" />
-        <div data-reveal="zoom" className="mt-6">
-          <Magnet padding={50} magnetStrength={5}>
-            <StarBorder
-              as="a"
-              href={site.whatsappUrl}
-              color="#E8A33D"
-              speed="5s"
-              thickness={2}
-              backgroundColor="#6B8E4E"
-              textColor="#ffffff"
-              borderColor="rgba(255,255,255,0.15)"
-              className="rounded-full [&>div:last-child]:rounded-full [&>div:last-child]:py-3 [&>div:last-child]:px-7 [&>div:last-child]:font-medium"
-            >
-              {d.order_whatsapp}
-            </StarBorder>
-          </Magnet>
+      <section id="home-finish" data-no-depth className="px-4 py-14 md:px-6 md:py-20">
+        <div className="mx-auto grid max-w-6xl overflow-hidden rounded-[1.75rem] bg-[#36231a] text-cream md:grid-cols-2">
+          <Link href={finalHref} className="relative min-h-64 overflow-hidden md:min-h-96">
+            <Image
+              src={finalProduct?.image || "/images/home-banner.jpg"}
+              alt={finalProduct ? (ur ? finalProduct.imageAltUr : finalProduct.imageAltEn) || finalName : site.siteName}
+              fill
+              sizes="(max-width: 767px) 100vw, (max-width: 1152px) 50vw, 576px"
+              className="object-cover"
+            />
+          </Link>
+          <div className="flex flex-col items-start justify-center px-6 py-9 md:p-12">
+            <h2 className="font-heritage text-3xl leading-snug md:text-5xl">
+              {ur ? "آج کے کھانے کے لیے مصالحہ چنیں" : "Find a spice for tonight"}
+            </h2>
+            {finalProduct && <Link className="mt-4 text-base underline decoration-cream/60 underline-offset-4" href={finalHref}>{finalName}</Link>}
+            <Link href={"/" + lang + "/shop"} className="mt-6 inline-flex min-h-12 items-center rounded-full bg-cream px-5 py-3 font-semibold text-cinnamon hover:bg-white">{shopLabel}</Link>
+            {site.whatsappUrl && <div className="mt-7 border-t border-cream/25 pt-4 text-sm">
+              <p>{d.newsletter_title}</p>
+              <a className="mt-2 inline-block underline underline-offset-4" href={site.whatsappUrl}>{d.order_whatsapp}</a>
+            </div>}
+          </div>
         </div>
       </section>
     </main>
