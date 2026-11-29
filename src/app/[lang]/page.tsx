@@ -75,6 +75,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
                 width={900}
                 height={450}
                 fetchPriority="high"
+                data-hero-depth
                 className="block h-full w-full object-contain"
               />
             </picture>
