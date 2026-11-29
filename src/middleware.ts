@@ -21,7 +21,7 @@ export function middleware(req: NextRequest) {
   if (destination === pathname) return NextResponse.next();
 
   // Apply locale defaults and trailing-slash normalization in one hop.
-  const url = req.nextUrl.clone();
+  const url = new URL(req.url);
   url.pathname = destination;
   return NextResponse.redirect(url, 308);
 }
