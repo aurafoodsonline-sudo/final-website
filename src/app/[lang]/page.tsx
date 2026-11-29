@@ -175,7 +175,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
       </section>
 
       <section id="home-finish" data-no-depth className="px-4 py-14 md:px-6 md:py-20">
-        <div className="mx-auto grid max-w-6xl overflow-hidden rounded-xl storefront-showcase text-cream md:grid-cols-2">
+        <div className="mx-auto grid max-w-6xl overflow-hidden rounded-xl border border-chili/15 storefront-showcase text-cinnamon md:grid-cols-2">
           <Link
             href={finalHref}
             aria-label={finalName || shopLabel}
@@ -194,9 +194,9 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
             <h2 className="font-heritage text-3xl leading-snug md:text-5xl">
               {ur ? "آج کے کھانے کے لیے مصالحہ چنیں" : "Find a spice for tonight"}
             </h2>
-            {finalProduct && <Link className="mt-4 text-base underline decoration-cream/60 underline-offset-4" href={finalHref}>{finalName}</Link>}
-            <Link href={"/" + lang + "/shop"} className="mt-6 inline-flex min-h-12 items-center rounded-lg bg-cream px-5 py-3 font-semibold text-cinnamon hover:bg-white">{shopLabel}</Link>
-            {site.whatsappUrl && <div className="mt-7 border-t border-cream/25 pt-4 text-sm">
+            {finalProduct && <Link className="mt-4 text-base underline decoration-chili/60 underline-offset-4" href={finalHref}>{finalName}</Link>}
+            <Link href={"/" + lang + "/shop"} className="mt-6 inline-flex min-h-12 items-center rounded-lg bg-chili px-5 py-3 font-semibold text-white hover:bg-cinnamon">{shopLabel}</Link>
+            {site.whatsappUrl && <div className="mt-7 border-t border-chili/20 pt-4 text-sm">
               <p>{d.newsletter_title}</p>
               <a className="mt-2 inline-block underline underline-offset-4" href={site.whatsappUrl}>{d.order_whatsapp}</a>
             </div>}
