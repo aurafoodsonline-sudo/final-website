@@ -54,13 +54,13 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         name: SITE_NAME, alternateName: ["AuraFoods", "aurafoods.online"], url: SITE_URL + "/", inLanguage: ["en", "ur"], publisher: { "@id": SITE_URL + "/#organization" },
       }) }} />
       <HomeProgress lang={lang} />
-      <section id="home-intro" data-no-depth data-no-reveal className="mx-auto grid max-w-6xl items-center gap-5 px-4 pb-6 pt-5 md:grid-cols-2 md:gap-14 md:px-6 md:py-14">
+      <section id="home-intro" data-no-depth data-no-reveal className="storefront-hero mx-auto grid max-w-6xl items-center gap-5 border border-chili/15 px-4 py-5 md:grid-cols-2 md:gap-14 md:px-10 md:py-12">
         <div className="min-w-0">
-          <p className="max-w-sm text-xs font-semibold text-cinnamon/70 md:text-sm">{d.hero_badge}</p>
+          <p className="eyebrow max-w-sm font-semibold">{d.hero_badge}</p>
           <h1 className="mt-2 break-words font-heritage text-[clamp(2.25rem,10vw,3rem)] font-bold leading-tight text-cinnamon md:text-7xl"><span dir="auto">{site.siteName}</span></h1>
           <p className="mt-2 max-w-lg font-heritage text-xl leading-snug md:mt-4 text-cinnamon md:text-3xl">{d.hero_title}</p>
           <p className="mt-2 max-w-sm text-sm leading-relaxed md:mt-3 md:text-base text-cinnamon/80">{d.hero_sub}</p>
-          <Link href={"/" + lang + "/shop"} className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-3 md:mt-6 md:w-auto rounded-full bg-chili px-6 py-3 font-semibold text-white shadow-sm transition-colors hover:bg-cinnamon focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-chili">
+          <Link href={"/" + lang + "/shop"} className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-3 md:mt-6 md:w-auto rounded-lg bg-chili px-6 py-3 font-semibold text-white shadow-sm transition-colors hover:bg-cinnamon focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-chili">
             {shopLabel}<span aria-hidden="true">{ur ? "←" : "→"}</span>
           </Link>
           <nav aria-label={ur ? "آورا فوڈز کے بارے میں مزید" : "More about Aura Foods"} className="mt-1 flex flex-wrap gap-x-4 text-sm md:mt-5 md:gap-x-5">
@@ -70,7 +70,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           </nav>
         </div>
         <div
-          className="relative aspect-[2/1] w-full overflow-hidden rounded-2xl md:rounded-[1.75rem] bg-[#ead6af] md:aspect-[4/5]"
+          className="relative aspect-[2/1] w-full overflow-hidden rounded-lg border border-chili/20 bg-cinnamon/10 md:aspect-[4/5]"
         >
             <picture>
               <source
@@ -178,7 +178,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
       </section>
 
       <section id="home-finish" data-no-depth className="px-4 py-14 md:px-6 md:py-20">
-        <div className="mx-auto grid max-w-6xl overflow-hidden rounded-[1.75rem] bg-[#36231a] text-cream md:grid-cols-2">
+        <div className="mx-auto grid max-w-6xl overflow-hidden rounded-xl storefront-showcase text-cream md:grid-cols-2">
           <Link href={finalHref} className="relative aspect-[3/2] overflow-hidden md:aspect-auto md:min-h-96">
             <Image
               src={finalProduct?.image || "/images/home-banner.jpg"}
@@ -193,7 +193,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
               {ur ? "آج کے کھانے کے لیے مصالحہ چنیں" : "Find a spice for tonight"}
             </h2>
             {finalProduct && <Link className="mt-4 text-base underline decoration-cream/60 underline-offset-4" href={finalHref}>{finalName}</Link>}
-            <Link href={"/" + lang + "/shop"} className="mt-6 inline-flex min-h-12 items-center rounded-full bg-cream px-5 py-3 font-semibold text-cinnamon hover:bg-white">{shopLabel}</Link>
+            <Link href={"/" + lang + "/shop"} className="mt-6 inline-flex min-h-12 items-center rounded-lg bg-cream px-5 py-3 font-semibold text-cinnamon hover:bg-white">{shopLabel}</Link>
             {site.whatsappUrl && <div className="mt-7 border-t border-cream/25 pt-4 text-sm">
               <p>{d.newsletter_title}</p>
               <a className="mt-2 inline-block underline underline-offset-4" href={site.whatsappUrl}>{d.order_whatsapp}</a>

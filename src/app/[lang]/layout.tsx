@@ -14,7 +14,7 @@ import SiteProvider from "@/components/SiteProvider";
 // deployment environment has no outbound internet access to Google Fonts.
 
 const GOOGLE_FONTS_HREF =
-  "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&family=Noto+Nastaliq+Urdu:wght@600;700&family=Noto+Naskh+Arabic:wght@400;600&display=optional";
+  "https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400..700&family=Space+Grotesk:wght@400..700&display=optional";
 
 // Render per request so the build needs no database. Shared public reads use the
 // storefront data cache, which is invalidated by the admin actions.
@@ -86,7 +86,7 @@ export default async function LangLayout({ children, params }: { children: React
           }}
         />
       </head>
-      <body className="font-body">
+      <body className="storefront font-body">
         {process.env.NEXT_PUBLIC_FACEBOOK_PIXEL_ID && (
           <script
             dangerouslySetInnerHTML={{

@@ -5,11 +5,11 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        chili: "#C1440E",
-        turmeric: "#E8A33D",
-        cardamom: "#6B8E4E",
-        cinnamon: "#4A2C1D",
-        cream: "#FBF3E7",
+        chili: "rgb(var(--color-chili, 193 68 14) / <alpha-value>)",
+        turmeric: "rgb(var(--color-turmeric, 232 163 61) / <alpha-value>)",
+        cardamom: "rgb(var(--color-cardamom, 107 142 78) / <alpha-value>)",
+        cinnamon: "rgb(var(--color-cinnamon, 74 44 29) / <alpha-value>)",
+        cream: "rgb(var(--color-cream, 251 243 231) / <alpha-value>)",
       },
       zIndex: { 1: "1" },
       animation: {
