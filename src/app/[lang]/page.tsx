@@ -58,8 +58,8 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         <div className="min-w-0">
           <h1 className="mt-2 break-words font-heritage text-[clamp(2.25rem,10vw,3rem)] font-bold leading-tight text-cinnamon md:text-7xl"><span dir="auto">{site.siteName}</span></h1>
           <p className="mt-2 max-w-lg font-heritage text-xl leading-snug md:mt-4 text-cinnamon md:text-3xl">{d.hero_title}</p>
-          <Link href={"/" + lang + "/shop"} className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-3 md:mt-6 md:w-auto rounded-lg bg-chili px-6 py-3 font-semibold text-white shadow-sm transition-colors hover:bg-cinnamon focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-chili">
-            {shopLabel}<span aria-hidden="true">{ur ? "←" : "→"}</span>
+          <Link href={"/" + lang + "/shop"} className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-3 md:mt-6 md:w-auto rounded-lg bg-chili px-6 py-3 font-semibold text-white shadow-sm transition-colors hover:bg-cinnamon focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-chili group">
+            {shopLabel}<span className="motion-safe:transition-transform motion-safe:group-hover:translate-x-1 motion-safe:rtl:group-hover:-translate-x-1" aria-hidden="true">{ur ? "←" : "→"}</span>
           </Link>
           <nav aria-label={ur ? "آورا فوڈز کے بارے میں مزید" : "More about Aura Foods"} className="mt-1 flex flex-wrap gap-x-4 text-sm md:mt-5 md:gap-x-5">
             <Link className="inline-flex min-h-11 items-center underline underline-offset-4 md:min-h-0" href={"/" + lang + "/about"}>{d.hero_cta2}</Link>
@@ -136,15 +136,14 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
             <p data-reveal="fade" className="eyebrow justify-center mb-3">{ur ? "ہمارا وعدہ" : "Our promise"}</p>
             <AnimatedTitle text={d.why_title} lang={lang} className="font-heritage text-3xl md:text-5xl" />
           </div>
-          <div data-reveal="stagger" className="grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-6">
+          <div data-reveal="stagger" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {why.map((w, i) => {
               const [title, desc] = ur ? [w.titleUr, w.bodyUr] : [w.titleEn, w.bodyEn];
               return (
                 <div
                   key={i}
-                  className="group h-full rounded-2xl border border-cinnamon/10 bg-white/75 p-6"
+                  className={i === 0 ? "h-full rounded-xl border border-chili/20 bg-white p-6 sm:col-span-2" : "h-full rounded-xl border border-cinnamon/10 bg-white/75 p-6"}
                 >
-                  <span className="font-heritage text-4xl text-turmeric/70 transition-colors duration-500 group-hover:text-chili">{String(i + 1).padStart(2, "0")}</span>
                   <h3 className="mt-2 font-semibold text-chili mb-1">{title}</h3>
                   <p className="text-sm opacity-80">{desc}</p>
                 </div>

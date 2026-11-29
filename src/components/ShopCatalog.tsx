@@ -14,6 +14,20 @@ type ShopCatalogProps = {
 
 export default function ShopCatalog({ products, bundles, categories, lang }: ShopCatalogProps) {
   const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
+  async function selectCategory(category: number | null, button: HTMLButtonElement) {
+    if (category === selectedCategory) return;
+    setSelectedCategory(category);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    try {
+      const { waapi } = await import("animejs");
+      if (button.isConnected && button.getAttribute("aria-pressed") === "true") {
+        waapi.animate(button.querySelector("span")!, { translateY: [2, 0], duration: 140 });
+      }
+    } catch {
+      // The filter remains usable if the optional animation chunk cannot load.
+    }
+  }
+
   const visibleProducts = selectedCategory === null
     ? products
     : products.filter((product) => product.categoryId === selectedCategory);
@@ -25,10 +39,11 @@ export default function ShopCatalog({ products, bundles, categories, lang }: Sho
         <div className="flex gap-2 flex-wrap text-sm md:flex-col md:items-stretch">
           <button
             type="button"
-            onClick={() => setSelectedCategory(null)}
-            className={`text-left border rounded-full px-3 py-2 md:rounded-lg transition-all duration-300 hover:border-chili/50 active:scale-95 ${selectedCategory === null ? "bg-cinnamon text-cream" : "border-cinnamon/20"}`}
+            aria-pressed={selectedCategory === null}
+            onClick={(event) => void selectCategory(null, event.currentTarget)}
+            className={`min-h-11 text-start border rounded-lg px-3 py-2 motion-safe:transition-colors hover:border-chili/50 focus-visible:outline-chili ${selectedCategory === null ? "bg-cinnamon text-cream" : "border-cinnamon/20"}`}
           >
-            {lang === "ur" ? "تمام مصنوعات" : "All products"}
+            <span className="inline-block">{lang === "ur" ? "تمام مصنوعات" : "All products"}</span>
           </button>
           {categories.map((category) => {
             const isSelected = selectedCategory === category.id;
@@ -36,10 +51,11 @@ export default function ShopCatalog({ products, bundles, categories, lang }: Sho
               <button
                 key={category.id}
                 type="button"
-                onClick={() => setSelectedCategory(category.id)}
-                className={`text-left border rounded-full px-3 py-2 md:rounded-lg transition-all duration-300 hover:border-chili/50 active:scale-95 ${isSelected ? "bg-cinnamon text-cream" : "border-cinnamon/20"}`}
+                aria-pressed={isSelected}
+                onClick={(event) => void selectCategory(category.id, event.currentTarget)}
+                className={`min-h-11 text-start border rounded-lg px-3 py-2 motion-safe:transition-colors hover:border-chili/50 focus-visible:outline-chili ${isSelected ? "bg-cinnamon text-cream" : "border-cinnamon/20"}`}
               >
-                {lang === "ur" ? category.nameUr : category.nameEn}
+                <span className="inline-block">{lang === "ur" ? category.nameUr : category.nameEn}</span>
               </button>
             );
           })}

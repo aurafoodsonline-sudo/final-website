@@ -5,6 +5,37 @@ import { desc, eq } from "drizzle-orm";
 
 const rs = (n: number) => `Rs. ${Math.round(n).toLocaleString()}`;
 
+function SalesBars({ rows, label }: { rows: [string, number][]; label: string }) {
+  if (!rows.length) return null;
+  const scale = Math.max(1, ...rows.map(([, amount]) => Math.abs(amount)));
+  const hasNegative = rows.some(([, amount]) => amount < 0);
+
+  return (
+    <details className="mb-4 rounded-lg border border-cinnamon/10 px-3 py-2">
+      <summary className="cursor-pointer text-sm font-medium text-chili">{label}</summary>
+      <ul className="mt-3 space-y-2 text-sm">
+        {rows.map(([label, amount]) => (
+          <li key={label}>
+            <div className="flex justify-between gap-3">
+              <span className="break-all capitalize">{label}</span>
+              <span className="shrink-0 tabular-nums">{rs(amount)}</span>
+            </div>
+            <div aria-hidden="true" className="relative mt-1 h-2 rounded-sm bg-cinnamon/10">
+              <span
+                className="absolute h-full rounded-sm bg-chili"
+                style={{
+                  left: hasNegative ? (50 + Math.min(0, amount) / scale * 50) + "%" : "0",
+                  width: Math.abs(amount) / scale * (hasNegative ? 50 : 100) + "%",
+                }}
+              />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
 export default async function AdminDashboard() {
   const all = await db.select().from(orders).orderBy(desc(orders.createdAt));
   const pendingReviews = await db.select({ id: reviews.id }).from(reviews).where(eq(reviews.status, "pending"));
@@ -24,6 +55,9 @@ export default async function AdminDashboard() {
     const m = o.createdAt.slice(0, 7);
     byMonth[m] = (byMonth[m] ?? 0) + o.total;
   }
+
+  const sourceSales = Object.entries(bySource);
+  const monthlySales = Object.entries(byMonth).sort(([a], [b]) => b.localeCompare(a));
 
   const cards: [string, string | number][] = [
     ["Total Orders", all.length],
@@ -84,9 +118,10 @@ export default async function AdminDashboard() {
       <div className="grid md:grid-cols-2 gap-6">
         <div className="bg-white rounded-xl p-4 shadow-sm">
           <h2 className="font-semibold mb-3">Sales by Channel / Source</h2>
+          <SalesBars rows={sourceSales} label="Show sales by channel chart" />
           <table className="w-full text-sm">
             <tbody>
-              {Object.entries(bySource).map(([src, val]) => (
+              {sourceSales.map(([src, val]) => (
                 <tr key={src} className="border-b last:border-0">
                   <td className="py-1.5 capitalize">{src}</td>
                   <td className="py-1.5 text-right">{rs(val)}</td>
@@ -98,9 +133,10 @@ export default async function AdminDashboard() {
         </div>
         <div className="bg-white rounded-xl p-4 shadow-sm">
           <h2 className="font-semibold mb-3">Sales by Month</h2>
+          <SalesBars rows={monthlySales.slice(0, 12)} label="Show chart for the latest 12 sales months" />
           <table className="w-full text-sm">
             <tbody>
-              {Object.entries(byMonth).sort(([a], [b]) => b.localeCompare(a)).map(([m, val]) => (
+              {monthlySales.map(([m, val]) => (
                 <tr key={m} className="border-b last:border-0">
                   <td className="py-1.5">{m}</td>
                   <td className="py-1.5 text-right">{rs(val)}</td>
