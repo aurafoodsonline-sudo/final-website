@@ -68,7 +68,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           </nav>
         </div>
         <div
-          className="relative aspect-[2/1] w-full overflow-hidden rounded-lg border border-chili/20 bg-cinnamon/10 md:aspect-[4/5]"
+          className="relative aspect-[5/4] w-full overflow-hidden rounded-lg border border-chili/20 bg-cinnamon/10 md:aspect-square"
         >
             <picture>
               <source
@@ -82,7 +82,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
                 width={922}
                 height={1152}
                 fetchPriority="high"
-                className="absolute inset-0 h-full w-full object-cover object-[center_68%]"
+                className="absolute inset-0 h-full w-full object-cover object-[center_60%]"
               />
             </picture>
         </div>
@@ -179,15 +179,15 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           <Link
             href={finalHref}
             aria-label={finalName || shopLabel}
-            className="flex aspect-[3/2] items-center justify-center p-6 md:aspect-auto md:min-h-96"
+            className="flex min-h-48 items-center justify-center p-6 md:min-h-72"
           >
             <Image
               src="/images/logo.jpg"
               alt={site.siteName}
               width={512}
               height={512}
-              sizes="(max-width: 767px) 48vw, 288px"
-              className="h-auto w-[48vw] max-w-72 rounded-full"
+              sizes="(max-width: 767px) 44vw, 224px"
+              className="h-auto w-[44vw] max-w-56 rounded-full"
             />
           </Link>
           <div className="flex flex-col items-start justify-center px-6 py-9 md:p-12">

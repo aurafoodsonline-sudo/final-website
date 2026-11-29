@@ -23,11 +23,15 @@ export default function ProductCard({ p, lang }: { p: any; lang: Lang }) {
         className="relative overflow-hidden h-full rounded-xl border border-cinnamon/15 bg-white transition-colors group-hover:border-chili/45"
       >
       <div className="relative aspect-square overflow-hidden bg-cream">
-        <Image src={image} alt={alt} fill sizes="(max-width: 768px) 50vw, 25vw" className="object-cover" />
-        {p.bestSeller ? <span className="absolute top-2 left-2 bg-chili text-white text-xs px-2 py-1 rounded-full">{d.best_sellers}</span> : null}
-        {stockBadge ? <span className="absolute top-2 right-2 bg-cinnamon text-white text-xs px-2 py-1 rounded-full">{stockBadge}</span> : null}
+        <Image src={image} alt={alt} fill sizes="(max-width: 768px) 50vw, 25vw" className="object-contain" />
       </div>
-      <div className="relative p-4">
+      <div className="relative p-3 sm:p-4">
+        {(p.bestSeller || stockBadge) && (
+          <div className="mb-2 flex flex-wrap gap-1.5">
+            {p.bestSeller && <span className="rounded-full bg-chili px-2 py-1 text-xs text-white">{d.best_sellers}</span>}
+            {stockBadge && <span className="rounded-full bg-cinnamon px-2 py-1 text-xs text-white">{stockBadge}</span>}
+          </div>
+        )}
         <h3 className="font-heritage text-lg leading-snug">{name}</h3>
         <p className="text-sm opacity-70 mt-1">{tagline}</p>
         <div className="mt-2 flex flex-wrap items-center gap-x-2">

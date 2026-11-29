@@ -37,8 +37,8 @@ export default async function BundlePage({ params }: { params: Promise<{ lang: s
     <main className="max-w-5xl mx-auto px-4 py-12">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData(jsonLd) }} />
       <StorefrontBreadcrumbs lang={lang} trail={[{ name: lang === "ur" ? "خریداری" : "Shop", path: "/shop" }, { name, path }]} />
-      <div className="grid md:grid-cols-2 gap-10">
-        <div className="relative aspect-square rounded-2xl overflow-hidden bg-white"><Image src={bundle.image || "/images/logo.jpg"} alt={name} fill priority sizes="(max-width: 768px) 100vw, 50vw" className="object-cover" /></div>
+      <div className="grid items-start gap-6 md:grid-cols-2 md:gap-10">
+        <div className="relative mx-auto aspect-square w-full max-w-[26rem] overflow-hidden rounded-2xl border border-cinnamon/10 bg-white"><Image src={bundle.image || "/images/logo.jpg"} alt={name} fill priority sizes="(max-width: 447px) calc(100vw - 32px), (max-width: 767px) 416px, (max-width: 904px) calc(50vw - 36px), 416px" className="object-contain" /></div>
         <div>
           <p className="text-cardamom font-medium mb-2">{lang === "ur" ? "خصوصی بنڈل" : "Special bundle"}</p>
           <h1 className="font-heritage text-3xl mb-3">{name}</h1>

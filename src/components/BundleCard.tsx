@@ -11,12 +11,12 @@ export default function BundleCard({ bundle, lang }: { bundle: any; lang: Lang }
         className="relative overflow-hidden h-full rounded-xl border border-cinnamon/15 bg-cardamom/10 transition-colors group-hover:border-chili/45"
       >
       <div className="relative aspect-square overflow-hidden bg-cream">
-        <Image src={bundle.image || "/images/logo.jpg"} alt={name} fill sizes="(max-width: 768px) 50vw, 33vw" className="object-cover" />
-        <span className="absolute top-2 left-2 bg-cardamom text-white text-xs px-2 py-1 rounded-full">{lang === "ur" ? "بنڈل" : "Bundle"}</span>
+        <Image src={bundle.image || "/images/logo.jpg"} alt={name} fill sizes="(max-width: 768px) 50vw, 33vw" className="object-contain" />
       </div>
-      <div className="p-4">
+      <div className="p-3 sm:p-4">
+        <span className="mb-2 inline-block rounded-full bg-cinnamon px-2 py-1 text-xs text-white">{lang === "ur" ? "بنڈل" : "Bundle"}</span>
         <h3 className="font-heritage text-lg leading-snug">{name}</h3>
-        <div className="mt-2 flex items-center gap-2">
+        <div className="mt-2 flex flex-wrap items-center gap-x-2">
           <span className="text-chili font-semibold">Rs. {bundle.price}</span>
           {bundle.oldPrice ? <span className="text-sm line-through opacity-50">Rs. {bundle.oldPrice}</span> : null}
         </div>

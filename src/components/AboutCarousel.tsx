@@ -19,7 +19,7 @@ export default function AboutCarousel() {
   };
 
   return (
-    <div className="relative aspect-[3/4] rounded-2xl overflow-hidden bg-[#FBF3E7] shadow-sm">
+    <div className="relative mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-2xl border border-cinnamon/10 bg-white shadow-sm">
       {SLIDES.map((src, index) => (
         <Image
           key={src}
@@ -28,7 +28,7 @@ export default function AboutCarousel() {
           fill
           priority={index === 0}
           aria-hidden={index !== activeSlide}
-          sizes="(max-width: 768px) 100vw, 50vw"
+          sizes="(max-width: 415px) calc(100vw - 32px), 384px"
           className={`object-contain ${index === activeSlide ? "visible" : "invisible"}`}
         />
       ))}

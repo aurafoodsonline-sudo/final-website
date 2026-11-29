@@ -62,9 +62,9 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
     <main className="max-w-5xl mx-auto px-4 py-12">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData(jsonLd) }} />
       <StorefrontBreadcrumbs lang={lang} trail={[{ name: d.nav_shop, path: "/shop" }, { name, path }]} />
-      <div className="grid md:grid-cols-2 gap-10">
-        <div data-reveal="clip" className="relative aspect-square rounded-2xl overflow-hidden bg-white shadow-[0_30px_60px_-35px_rgba(74,44,29,0.6)]">
-          <Image src={image} alt={alt} fill priority sizes="(max-width: 768px) 100vw, 50vw" className="object-cover" />
+      <div className="grid items-start gap-6 md:grid-cols-2 md:gap-10">
+        <div data-reveal="clip" className="relative mx-auto aspect-square w-full max-w-[26rem] overflow-hidden rounded-2xl border border-cinnamon/10 bg-white shadow-[0_30px_60px_-35px_rgba(74,44,29,0.6)]">
+          <Image src={image} alt={alt} fill priority sizes="(max-width: 447px) calc(100vw - 32px), (max-width: 767px) 416px, (max-width: 904px) calc(50vw - 36px), 416px" className="object-contain" />
         </div>
         <div>
           <h1 data-reveal="up" className="font-heritage text-3xl md:text-4xl mb-1">{name}</h1>
