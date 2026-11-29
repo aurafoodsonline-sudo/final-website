@@ -20,9 +20,9 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   const { lang: rawLang } = await params;
   const lang = rawLang === "ur" ? "ur" : "en";
   const d = await getT(lang);
-  const title = d.hero_title;
+  const title = lang === "ur" ? "Aura Foods (آورا فوڈز) — پاکستانی مصالحے" : "Aura Foods — Pakistani Spices & Masala Blends";
   const description = d.hero_sub;
-  return pageMetadata(lang, "", { title, description, image: "/images/home-banner.jpg" });
+  return pageMetadata(lang, "", { title, absoluteTitle: true, description, image: "/images/home-banner.jpg" });
 }
 
 export default async function Home({ params }: { params: Promise<{ lang: string }> }) {
@@ -50,7 +50,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
     <main>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData({
         "@context": "https://schema.org", "@type": "WebSite", "@id": SITE_URL + "/#website",
-        name: SITE_NAME, url: SITE_URL, inLanguage: ["en", "ur"], publisher: { "@id": SITE_URL + "/#organization" },
+        name: SITE_NAME, alternateName: ["AuraFoods", "aurafoods.online"], url: SITE_URL + "/", inLanguage: ["en", "ur"], publisher: { "@id": SITE_URL + "/#organization" },
       }) }} />
       <section data-no-depth className="relative overflow-hidden bg-[#FBF3E7]">
         <HeroMotion

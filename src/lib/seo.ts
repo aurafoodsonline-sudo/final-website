@@ -15,15 +15,15 @@ export function webUrl(value?: string | null) {
 }
 
 export function pageMetadata(lang: Lang, path: string, options: {
-  title: string; description?: string; image?: string | null; canonical?: string | null; noIndex?: boolean;
+  title: string; absoluteTitle?: boolean; description?: string; image?: string | null; canonical?: string | null; noIndex?: boolean;
 }): Metadata {
   const { title, description, noIndex } = options;
   const canonical = webUrl(options.canonical);
   const url = canonical ?? pageUrl(lang, path);
   const images = [webUrl(options.image) ?? SITE_URL + "/images/logo.jpg"];
-  const socialTitle = title + " | " + SITE_NAME;
+  const socialTitle = options.absoluteTitle ? title : title + " | " + SITE_NAME;
   return {
-    title, description,
+    title: options.absoluteTitle ? { absolute: title } : title, description,
     alternates: { canonical: url, ...(!canonical && !noIndex ? { languages: languages(path) } : {}) },
     openGraph: { type: "website", siteName: SITE_NAME, locale: lang === "ur" ? "ur_PK" : "en_PK", url, title: socialTitle, description, images },
     twitter: { card: "summary_large_image", title: socialTitle, description, images },
