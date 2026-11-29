@@ -43,10 +43,29 @@ body {
   min-block-size: 16rem;
   isolation: isolate;
   overflow: hidden;
-  border-block-end: 1px solid rgb(var(--color-chili) / 0.15);
-  background: radial-gradient(ellipse at 22% 12%, #fff 0%, #edf6f5 32%, #dbeceb 72%, #cddfde 100%);
+  position: relative;
+  border-block-end: 0;
+  background: radial-gradient(ellipse at 22% 12%, #fff 0%, #edf6f5 32%, #dbeceb 72%, #d5e5e4 100%);
   color: rgb(var(--color-cinnamon));
   padding: clamp(0.75rem, 3vh, 2rem) 1rem clamp(0.65rem, 2vh, 1.25rem);
+}
+
+/* A quiet color bridge keeps the hero from ending like a hard card edge. */
+.storefront-hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-inline: 0;
+  inset-block-end: -1px;
+  block-size: clamp(2rem, 6vw, 5rem);
+  background: linear-gradient(to bottom, transparent, rgb(249 252 252 / 0.92));
+  pointer-events: none;
+}
+
+.storefront-hero + #home-selection {
+  position: relative;
+  margin-block-start: -1px;
+  background: linear-gradient(to bottom, #f9fcfc 0%, rgb(255 255 255 / 0.98) 4rem, transparent 12rem);
 }
 
 .home-hero-stage {
