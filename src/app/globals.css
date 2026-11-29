@@ -76,7 +76,12 @@ body {
   overflow-wrap: anywhere;
 }
 
-.home-hero-title:dir(rtl) { letter-spacing: normal; }
+[dir="rtl"] .home-hero-title { letter-spacing: normal; }
+
+[dir="rtl"] .home-hero-title span:dir(ltr) {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  letter-spacing: -0.052em;
+}
 
 @media (forced-colors: none) {
   @supports (background-clip: text) {
@@ -208,12 +213,17 @@ body {
 }
 
 @media (max-height: 480px) and (min-width: 640px) {
-  .storefront-hero {
-
-    padding-block: 0.6rem;
+  .storefront-hero { padding-block: 0.6rem; }
+  .home-hero-title { font-size: clamp(2.4rem, 18svh, 5.5rem); }
+  .home-hero-footer {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0.5rem;
   }
-  .home-hero-title { font-size: clamp(2.4rem, 23svh, 5.5rem); }
+  .home-hero-stat { font-size: 0.65rem; }
   .home-hero-stat strong { font-size: 1.25rem; }
+  .home-hero-stat-start { grid-column: 1; grid-row: 1; }
+  .home-hero-dock { grid-column: 2; grid-row: 1; font-size: 0.75rem; }
+  .home-hero-stat-end { grid-column: 3; grid-row: 1; }
 }
 
 .storefront-showcase {
