@@ -1,36 +1,32 @@
 "use client";
 import { useT } from "@/components/SiteProvider";
-import { useEffect, useState } from "react";
+import { CartLoadingSpace, EmptyCart, useCart } from "@/components/CartContent";
+import { useState } from "react";
 import Link from "next/link";
-import { CartItem, cartKey, getCart, clearCart } from "@/lib/cart";
-import { deliveryChargeFor } from "@/lib/pricing";
-import { useDeliveryRates } from "@/lib/use-delivery-rates";
+import { cartKey, clearCart } from "@/lib/cart";
+import { deliveryChargeFor, type DeliveryRates } from "@/lib/pricing";
 import { useRouter } from "next/navigation";
 import { Lang } from "@/lib/constants";
 
-export default function CheckoutForm({ lang }: { lang: Lang }) {
+export default function CheckoutForm({ lang, rates }: { lang: Lang; rates: DeliveryRates }) {
   const d = useT(lang);
   const ur = lang === "ur";
   const router = useRouter();
-  const [items, setItems] = useState<CartItem[]>([]);
-  const [loaded, setLoaded] = useState(false);
-  const { rates, ready } = useDeliveryRates();
+  const items = useCart(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    setItems(getCart());
-    setLoaded(true);
-  }, []);
+  if (!items) return <CartLoadingSpace />;
+  if (!items.length) return <EmptyCart lang={lang} shopLabel={d.browse_spices} />;
+  const orderItems = items;
 
-  const subtotal = items.reduce((s, i) => s + i.price * i.qty, 0);
+  const subtotal = orderItems.reduce((s, i) => s + i.price * i.qty, 0);
   const deliveryCharges = deliveryChargeFor(subtotal, rates);
   const total = subtotal + deliveryCharges;
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (submitting) return;
-    if (items.length === 0) { setError(ur ? "کارٹ خالی ہے۔" : "Your cart is empty."); return; }
     setSubmitting(true);
     setError("");
     const fd = new FormData(e.currentTarget);
@@ -42,7 +38,7 @@ export default function CheckoutForm({ lang }: { lang: Lang }) {
       customerAddress: fd.get("customerAddress"),
       city: fd.get("city"),
       paymentMethod: fd.get("paymentMethod"),
-      items: items.map((i) => ({ productId: i.productId, qty: i.qty, variant: i.variant, type: i.type ?? "product" })),
+      items: orderItems.map((i) => ({ productId: i.productId, qty: i.qty, variant: i.variant, type: i.type ?? "product" })),
     };
     try {
       const res = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
@@ -59,22 +55,11 @@ export default function CheckoutForm({ lang }: { lang: Lang }) {
     setSubmitting(false);
   }
 
-  if (!loaded || !ready) return null;
-
-  if (items.length === 0) {
-    return (
-      <div className="text-center py-10">
-        <p className="opacity-70 mb-6">{ur ? "آپ کا کارٹ خالی ہے۔" : "Your cart is empty."}</p>
-        <Link href={`/${lang}/shop`} className="bg-chili text-white px-6 py-3 rounded-full font-medium">{d.browse_spices}</Link>
-      </div>
-    );
-  }
-
   const field = "border rounded-lg px-3 py-2 w-full";
   return (
     <form onSubmit={handleSubmit} className="grid gap-3 bg-white/70 rounded-2xl p-6">
       <div className="mb-2 text-sm space-y-1 border-b border-cinnamon/10 pb-3">
-        {items.map((i) => <div key={cartKey(i)} className="flex justify-between gap-3"><span>{i.name} × {i.qty}</span><span className="shrink-0">Rs. {i.price * i.qty}</span></div>)}
+        {orderItems.map((i) => <div key={cartKey(i)} className="flex justify-between gap-3"><span>{i.name} × {i.qty}</span><span className="shrink-0">Rs. {i.price * i.qty}</span></div>)}
         <div className="flex justify-between font-medium pt-1"><span>{d.subtotal}</span><span>Rs. {subtotal}</span></div>
         <div className="flex justify-between opacity-70"><span>{d.delivery_charges}</span><span>{deliveryCharges === 0 ? (ur ? "مفت" : "Free") : `Rs. ${deliveryCharges}`}</span></div>
         <div className="flex justify-between font-semibold text-chili"><span>{d.total}</span><span>Rs. {total}</span></div>

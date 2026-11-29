@@ -1,40 +1,20 @@
 "use client";
 import { useT } from "@/components/SiteProvider";
-import { useEffect, useState } from "react";
-import { CartItem, cartKey, getCart, removeFromCart, updateCartQty } from "@/lib/cart";
-import { deliveryChargeFor } from "@/lib/pricing";
-import { useDeliveryRates } from "@/lib/use-delivery-rates";
+import { CartLoadingSpace, EmptyCart, useCart } from "@/components/CartContent";
+import { cartKey, removeFromCart, updateCartQty } from "@/lib/cart";
+import { deliveryChargeFor, type DeliveryRates } from "@/lib/pricing";
 import Image from "next/image";
 import Link from "next/link";
-import { Lang, t } from "@/lib/constants";
+import type { Lang } from "@/lib/constants";
 
-export default function CartView({ lang }: { lang: Lang }) {
+export default function CartView({ lang, rates }: { lang: Lang; rates: DeliveryRates }) {
   const d = useT(lang);
-  const [items, setItems] = useState<CartItem[]>([]);
-  const [loaded, setLoaded] = useState(false);
-  const { rates, ready } = useDeliveryRates();
-
-  useEffect(() => {
-    setItems(getCart());
-    setLoaded(true);
-    const handler = () => setItems(getCart());
-    window.addEventListener("cart-updated", handler);
-    return () => window.removeEventListener("cart-updated", handler);
-  }, []);
+  const items = useCart();
+  if (!items) return <CartLoadingSpace />;
+  if (!items.length) return <EmptyCart lang={lang} shopLabel={d.browse_spices} />;
 
   const subtotal = items.reduce((s, i) => s + i.price * i.qty, 0);
   const delivery = deliveryChargeFor(subtotal, rates);
-
-  if (!loaded || !ready) return null;
-
-  if (items.length === 0) {
-    return (
-      <div className="text-center py-10">
-        <p className="opacity-70 mb-6">{lang === "ur" ? "آپ کا کارٹ خالی ہے۔" : "Your cart is empty."}</p>
-        <Link href={`/${lang}/shop`} className="bg-chili text-white px-6 py-3 rounded-full font-medium">{d.browse_spices}</Link>
-      </div>
-    );
-  }
 
   return (
     <div>
