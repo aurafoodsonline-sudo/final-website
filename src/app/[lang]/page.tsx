@@ -208,6 +208,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
               width={512}
               height={512}
               sizes="(max-width: 767px) 44vw, 224px"
+              data-showcase-depth
               className="h-auto w-[44vw] max-w-56 rounded-full"
             />
           </Link>

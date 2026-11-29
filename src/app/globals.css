@@ -269,6 +269,69 @@ body {
   to { transform: translateY(0); }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  [data-storefront-text-motion="title"] {
+    animation: storefront-type-title 480ms ease-in-out;
+  }
+
+  [data-storefront-text-motion="section"] {
+    animation: storefront-type-section 400ms ease-in-out;
+  }
+
+  [data-storefront-text-motion="accent"]::before {
+    transform-origin: left center;
+    animation: storefront-type-rule 500ms ease-in-out;
+  }
+
+  [dir="rtl"] [data-storefront-text-motion="accent"]::before {
+    transform-origin: right center;
+  }
+
+  [data-storefront-text-motion="copy"] {
+    --type-copy-offset: 3px;
+    animation: storefront-type-copy 440ms ease-in-out;
+  }
+
+  [dir="rtl"] [data-storefront-text-motion="copy"] { --type-copy-offset: -3px; }
+}
+
+@keyframes storefront-type-title {
+  0%, 100% { transform: scale(1); }
+  45% { transform: scale(1.018); }
+}
+
+@keyframes storefront-type-section {
+  0%, 100% { transform: translateY(0); }
+  42% { transform: translateY(-4px); }
+}
+
+@keyframes storefront-type-rule {
+  0%, 100% { transform: scaleX(1); }
+  42% { transform: scaleX(0.5); }
+}
+
+@keyframes storefront-type-copy {
+  0%, 100% { transform: translateX(0); }
+  42% { transform: translateX(var(--type-copy-offset)); }
+}
+
+@supports (animation-timeline: view()) and (animation-range: entry 0% cover 36%) {
+  @media (min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    #home-finish { view-timeline-name: --aura-showcase; }
+
+    [data-showcase-depth] {
+      animation: storefront-showcase-depth auto linear both;
+      animation-timeline: --aura-showcase;
+      animation-range: entry 0% cover 51%;
+    }
+  }
+}
+
+@keyframes storefront-showcase-depth {
+  from { transform: perspective(820px) translateY(10px) rotateX(19deg) rotateY(-12deg) scale(0.95); }
+  to { transform: perspective(820px) translateY(0) rotateX(0deg) rotateY(0deg) scale(1); }
+}
+
 [data-storefront-scroll-accent],
 [data-storefront-pointer] {
   display: none;

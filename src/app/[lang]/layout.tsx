@@ -8,6 +8,7 @@ import { Lang } from "@/lib/constants";
 import { SITE_NAME, SITE_URL } from "@/lib/constants";
 import { getT, getSiteInfo } from "@/lib/site";
 import SiteProvider from "@/components/SiteProvider";
+import StorefrontTextMotion from "@/components/motion/StorefrontTextMotion";
 
 // Loaded via a plain <link> below (not next/font) so the build never depends on reaching
 // fonts.googleapis.com — falls back cleanly to the system stacks in globals.css if the
@@ -98,6 +99,7 @@ export default async function LangLayout({ children, params }: { children: React
         <SiteProvider value={{ lang: l, dict, site }}>
           <Header lang={l} />
           {children}
+          <StorefrontTextMotion />
           <Footer lang={l} />
         </SiteProvider>
       </body>
